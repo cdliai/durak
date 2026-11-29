@@ -50,3 +50,25 @@ jobs:
         with:
           file: ./coverage.xml
           fail_ci_if_error: false
+
+  sdist-install:
+    # CI tests run against an editable install, which can hide files that
+    # don't make it into the package. Install the sdist into a clean venv
+    # and import it from outside the checkout.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build sdist
+        run: |
+          python -m pip install --upgrade pip maturin
+          maturin sdist --out dist
+      - name: Install into a clean venv and import
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.tar.gz
+          cd /tmp
+          /tmp/clean/bin/python -c "import durak; print(durak.__version__, durak.tokenize('Kitapları okudum.'))"
