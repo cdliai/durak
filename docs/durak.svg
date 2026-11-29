@@ -92,7 +92,7 @@
       <cc:Work
          rdf:about="">
         <cc:license
-           rdf:resource="https://github.com/fbkaragoz/durak/blob/main/LICENSE" />
+           rdf:resource="https://github.com/cdliai/durak/blob/main/LICENSE" />
         <dc:title>DURAK NLP Toolkit</dc:title>
         <dc:creator>
           <cc:Agent>

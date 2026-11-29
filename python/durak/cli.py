@@ -385,7 +385,7 @@ def normalize(
 def version() -> None:
     """Show version information."""
     click.echo(f"Durak v{__version__} - Turkish NLP Toolkit")
-    click.echo("https://github.com/fbkaragoz/durak")
+    click.echo("https://github.com/cdliai/durak")
 
 
 def main() -> None:

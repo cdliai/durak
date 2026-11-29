@@ -32,10 +32,10 @@ durak = "durak.cli:main"
 
 [project.urls]
 Homepage = "https://karagoz.io"
-Repository = "https://github.com/fbkaragoz/durak"
-Issues = "https://github.com/fbkaragoz/durak/issues"
-Documentation = "https://github.com/fbkaragoz/durak#readme"
-Changelog = "https://github.com/fbkaragoz/durak/blob/main/CHANGELOG.md"
+Repository = "https://github.com/cdliai/durak"
+Issues = "https://github.com/cdliai/durak/issues"
+Documentation = "https://github.com/cdliai/durak#readme"
+Changelog = "https://github.com/cdliai/durak/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
