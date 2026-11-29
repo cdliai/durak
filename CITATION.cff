@@ -11,10 +11,10 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.17477942"
   - type: url
-    value: "https://github.com/fbkaragoz/durak"
+    value: "https://github.com/cdliai/durak"
 version: "0.4.0"
 date-released: 2025-01-15
-repository-code: "https://github.com/fbkaragoz/durak"
+repository-code: "https://github.com/cdliai/durak"
 license: "LicenseRef-Durak-NonCommercial-1.2"
 keywords:
   - turkish
@@ -30,6 +30,6 @@ preferred-citation:
       given-names: Fatih Burak
       email: dev@karagoz.io
   doi: "10.5281/zenodo.17477942"
-  url: "https://github.com/fbkaragoz/durak"
+  url: "https://github.com/cdliai/durak"
   version: "v0.4.0"
   date-released: 2025-01-15
