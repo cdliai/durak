@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from pathlib import Path
 
+from durak._resources import RESOURCES_DIR
+from durak._resources import read_text as _read_resource_text
 from durak.exceptions import ResourceError
 
 APOSTROPHE_TOKENS: tuple[str, ...] = ("'", "'")
@@ -12,17 +13,10 @@ APOSTROPHE_TOKENS: tuple[str, ...] = ("'", "'")
 
 def _load_detached_suffixes() -> tuple[str, ...]:
     """Load the detached suffix list from the resource directory."""
-    # Resource directory is now at project root: resources/tr/labels
-    resource_path = (
-        Path(__file__).resolve().parent.parent.parent
-        / "resources"
-        / "tr"
-        / "labels"
-        / "DETACHED_SUFFIXES.txt"
-    )
+    resource_path = RESOURCES_DIR / "tr" / "labels" / "DETACHED_SUFFIXES.txt"
     try:
-        with resource_path.open(encoding="utf-8") as handle:
-            return tuple(line.strip() for line in handle if line.strip())
+        raw = _read_resource_text(resource_path)
+        return tuple(line.strip() for line in raw.splitlines() if line.strip())
     except FileNotFoundError as exc:
         raise ResourceError(
             f"durak data file DETACHED_SUFFIXES.txt is missing from "
