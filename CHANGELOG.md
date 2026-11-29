@@ -4,6 +4,7 @@ All notable changes to Durak will be documented here. This project adheres to [S
 
 ## [Unreleased]
 
+- Fixed the tokenizer splitting words that contain circumflex vowels (â, î, û). `kâr` came out as `["k", "r"]` and `mûcibince` as `["m", "cibince"]`; both the Python regex and the Rust `tokenize_with_offsets` pattern now treat Â/Î/Û as letters.
 - Added unit tests for Normalizer class covering Turkish I/ı handling and Rust fallback.
 - Planned enhancements to lemmatization adapters and pipeline orchestration.
 

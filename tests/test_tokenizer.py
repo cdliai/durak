@@ -19,6 +19,15 @@ from tests.data.corpus_validator import validate_corpus
             "URL: https://karagoz.io/test?a=1",
             ["URL", ":", "https://karagoz.io/test?a=1"],
         ),
+        (
+            "Hâlâ kâr etmedi, Kâzım Bey.",
+            ["Hâlâ", "kâr", "etmedi", ",", "Kâzım", "Bey", "."],
+        ),
+        (
+            "Fermân mûcibince dinî ve millî",
+            ["Fermân", "mûcibince", "dinî", "ve", "millî"],
+        ),
+        ("ÂLÎ", ["ÂLÎ"]),
     ],
 )
 def test_regex_tokenize_preserves_turkish_features(
@@ -56,3 +65,13 @@ def test_tokenize_accepts_strip_punct_flag() -> None:
 
     tokens_without_punct = tokenize(text, strip_punct=True)
     assert tokens_without_punct == ["Durak", "kolay", "mı"]
+
+
+def test_offsets_keep_circumflex_words_whole() -> None:
+    from durak.tokenizer import tokenize_with_offsets
+
+    text = "kâr ve hâlâ"
+    spans = tokenize_with_offsets(text)
+    assert [tok for tok, _, _ in spans] == ["kâr", "ve", "hâlâ"]
+    for tok, start, end in spans:
+        assert text[start:end] == tok
