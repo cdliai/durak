@@ -9,13 +9,15 @@ from functools import cache
 from pathlib import Path
 from typing import Any, cast
 
+from durak._resources import RESOURCES_DIR
+from durak._resources import exists as _resource_exists
+from durak._resources import read_text as _read_resource_text
 from durak.cleaning import normalize_case
 from durak.exceptions import ConfigurationError, StopwordError, StopwordMetadataError
 
-# Resource directory is now at project root: resources/tr/stopwords
-STOPWORD_DATA_DIR = (
-    Path(__file__).resolve().parent.parent.parent / "resources" / "tr" / "stopwords"
-)
+# resources/tr/stopwords at the project root; installed packages read the
+# copy embedded in the Rust extension instead (see durak._resources).
+STOPWORD_DATA_DIR = RESOURCES_DIR / "tr" / "stopwords"
 DEFAULT_STOPWORD_RESOURCE = "base/turkish"
 STOPWORD_METADATA_PATH = STOPWORD_DATA_DIR / "metadata.json"
 
@@ -46,7 +48,7 @@ def _resolve_metadata_path(metadata_path: Path | str | None) -> Path:
 def _read_stopword_metadata(resolved_metadata_path: str) -> dict[str, Any]:
     metadata_path = Path(resolved_metadata_path)
     try:
-        raw = metadata_path.read_text(encoding="utf-8")
+        raw = _read_resource_text(metadata_path)
     except FileNotFoundError as exc:
         raise StopwordMetadataError(
             f"Stopword metadata file not found at '{metadata_path}'."
@@ -76,7 +78,7 @@ def _resolve_resource_path(relative_path: str, *, base_dir: Path) -> Path:
         raise StopwordMetadataError(
             f"Stopword resource path '{relative_path}' escapes the data directory."
         ) from exc
-    if not candidate.is_file():
+    if not _resource_exists(candidate):
         raise StopwordMetadataError(
             f"Stopword resource file '{relative_path}' not found under '{base_dir}'."
         )
@@ -236,7 +238,7 @@ def _normalize(token: str, *, case_sensitive: bool) -> str:
 def load_stopwords(path: Path | str, *, case_sensitive: bool = False) -> set[str]:
     """Load newline-delimited stopwords from a file."""
     entries: set[str] = set()
-    raw_text = Path(path).read_text(encoding="utf-8")
+    raw_text = _read_resource_text(Path(path))
     for line in raw_text.splitlines():
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):

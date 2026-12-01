@@ -7,6 +7,8 @@ All notable changes to Durak will be documented here. This project adheres to [S
 - Fixed the tokenizer splitting words that contain circumflex vowels (â, î, û). `kâr` came out as `["k", "r"]` and `mûcibince` as `["m", "cibince"]`; both the Python regex and the Rust `tokenize_with_offsets` pattern now treat Â/Î/Û as letters.
 - Added unit tests for Normalizer class covering Turkish I/ı handling and Rust fallback.
 - Planned enhancements to lemmatization adapters and pipeline orchestration.
+- Fixed `import durak` failing outside a source checkout ("Stopword metadata file not found"). Installed packages don't include `resources/`, so the stopword and suffix loaders now fall back to the copies embedded in the Rust extension.
+- The release workflow now builds wheels for Linux (x86_64, aarch64), macOS (Intel, Apple Silicon) and Windows across all supported Python versions, plus an sdist.
 
 ## [0.4.0] - 2025-12-23
 
