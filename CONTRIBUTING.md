@@ -49,7 +49,7 @@ Durak follows the standards in [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). By pa
 - Provide clear reproduction steps, environment details, and expected vs. actual behaviour.
 - For security-sensitive reports, please email `dev@karagoz.io` instead of opening a public issue.
 
-We appreciate your contributions and look forward to collaborating!*** End Patch
+We appreciate your contributions and look forward to collaborating!
 
 ## Running Tests
 

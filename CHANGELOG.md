@@ -4,6 +4,7 @@ All notable changes to Durak will be documented here. This project adheres to [S
 
 ## [Unreleased]
 
+- Fixed the tokenizer splitting words that contain circumflex vowels (â, î, û). `kâr` came out as `["k", "r"]` and `mûcibince` as `["m", "cibince"]`; both the Python regex and the Rust `tokenize_with_offsets` pattern now treat Â/Î/Û as letters.
 - Added unit tests for Normalizer class covering Turkish I/ı handling and Rust fallback.
 - Planned enhancements to lemmatization adapters and pipeline orchestration.
 - Fixed `import durak` failing outside a source checkout ("Stopword metadata file not found"). Installed packages don't include `resources/`, so the stopword and suffix loaders now fall back to the copies embedded in the Rust extension.
@@ -177,10 +178,10 @@ stopwords = _durak_core.get_stopwords_base()  # Fast!
 - Introduced regex-based tokenizer, sentence splitting, and corpus validator integration.
 - Provided development tooling (pytest, ruff, mypy configs) and packaging metadata for TestPyPI/PyPI releases.
 
-[Unreleased]: https://github.com/fbkaragoz/durak/compare/v0.4.0...HEAD
-[0.4.0]: https://github.com/fbkaragoz/durak/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/fbkaragoz/durak/compare/v0.2.4...v0.3.0
-[0.2.4]: https://github.com/fbkaragoz/durak/compare/v0.2.3...v0.2.4
-[0.2.3]: https://github.com/fbkaragoz/durak/compare/v0.2.2...v0.2.3
-[0.2.0]: https://github.com/fbkaragoz/durak/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/fbkaragoz/durak/releases/tag/v0.1.0
+[Unreleased]: https://github.com/cdliai/durak/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/cdliai/durak/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/cdliai/durak/compare/v0.2.4...v0.3.0
+[0.2.4]: https://github.com/cdliai/durak/compare/v0.2.3...v0.2.4
+[0.2.3]: https://github.com/cdliai/durak/compare/v0.2.2...v0.2.3
+[0.2.0]: https://github.com/cdliai/durak/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/cdliai/durak/releases/tag/v0.1.0

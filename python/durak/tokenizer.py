@@ -10,11 +10,14 @@ from durak.cleaning import normalize_case
 from durak.exceptions import RustExtensionError, TokenizationError
 
 # Regex patterns tuned for Turkish tokenisation.
-APOSTROPHE_TOKEN = r"[A-Za-zÇĞİÖŞÜçğıöşü]+(?:'[A-Za-zÇĞİÖŞÜçğıöşü]+)?"
+# Â/Î/Û are part of standard Turkish spelling (kâr, hâlâ, dinî) and of
+# Ottoman transliteration, so they belong in the letter class too.
+TURKISH_LETTERS = "A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû"
+APOSTROPHE_TOKEN = rf"[{TURKISH_LETTERS}]+(?:'[{TURKISH_LETTERS}]+)?"
 NUMBER_TOKEN = r"\d+(?:[.,]\d+)*(?:[-–]\d+)?"
 URL_TOKEN = r"https?://[^\s]+|www\.[^\s]+"
 EMOTICON_TOKEN = r"[:;=8][-^']?[)DPOo(\[/\\]"
-WORD_TOKEN = r"[A-Za-zÇĞİÖŞÜçğıöşü]+(?:-[A-Za-zÇĞİÖŞÜçğıöşü]+)*"
+WORD_TOKEN = rf"[{TURKISH_LETTERS}]+(?:-[{TURKISH_LETTERS}]+)*"
 PUNCT_TOKEN = r"[^\w\s]"
 
 REGEX_TOKEN_PATTERN = re.compile(

@@ -69,9 +69,9 @@ fn get_token_regex() -> &'static Regex {
         let pattern = r"(?x)
             (https?://[^\s]+|www\.[^\s]+) |          # URL
             ([:;=8][-^']?[)DPOo(\[/\\]) |            # Emoticon
-            ([A-Za-zÇĞİÖŞÜçğıöşü]+(?:'[A-Za-zÇĞİÖŞÜçğıöşü]+)?) | # Apostrophe
+            ([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+(?:'[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)?) | # Apostrophe
             (\d+(?:[.,]\d+)*(?:[-–]\d+)?) |          # Number
-            ([A-Za-zÇĞİÖŞÜçğıöşü]+(?:-[A-Za-zÇĞİÖŞÜçğıöşü]+)*) | # Word
+            ([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+(?:-[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)*) | # Word
             ([^\w\s])                                # Punctuation
         ";
         Regex::new(pattern).expect("Invalid regex pattern")
@@ -686,6 +686,15 @@ fn _durak_core(_py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_token_regex_keeps_circumflex_vowels() {
+        let tokens: Vec<String> = tokenize_with_offsets("Hâlâ kâr etmedi, dinî ÂLÎ")
+            .into_iter()
+            .map(|(tok, _, _)| tok)
+            .collect();
+        assert_eq!(tokens, vec!["Hâlâ", "kâr", "etmedi", ",", "dinî", "ÂLÎ"]);
+    }
 
     #[test]
     fn test_lemma_dict_loading() {
