@@ -111,40 +111,26 @@ fn fast_normalize(text: &str, lowercase: bool, handle_turkish_i: bool) -> String
     }).collect()
 }
 
+/// Regex matches use byte offsets. Count each gap and token once to produce
+/// Python character offsets in the original text, even when normalizing.
+fn token_spans(text: &str, transform: fn(&str) -> String) -> Vec<(String, usize, usize)> {
+    let mut byte_end = 0;
+    let mut char_end = 0;
+    get_token_regex()
+        .find_iter(text)
+        .map(|m| {
+            let start = char_end + text[byte_end..m.start()].chars().count();
+            char_end = start + m.as_str().chars().count();
+            byte_end = m.end();
+            (transform(m.as_str()), start, char_end)
+        })
+        .collect()
+}
+
 /// Tokenize text and return tokens with their start and end character offsets.
-/// Returns a list of (token, start, end).
 #[pyfunction]
 fn tokenize_with_offsets(text: &str) -> Vec<(String, usize, usize)> {
-    let re = get_token_regex();
-    let mut results = Vec::new();
-
-    for caps in re.captures_iter(text) {
-        if let Some(mat) = caps.get(0) {
-            let token = mat.as_str().to_string();
-            // In Rust regex, `mat.start()` and `mat.end()` return byte indices.
-            // Python expects character indices. We must convert carefully.
-            // However, typical NLP tools often work with byte offsets or char offsets.
-            // Here we want char offsets strictly for Python compatibility if possible,
-            // OR we just return byte offsets and let Python handle it?
-            // "The Fix: Your Rust tokenizer must return Offset Mappings (start/end indices pointing back to the original raw text)"
-            // Usually Python users expect char indices.
-
-            // Converting byte offset to char offset is O(N) scan unless we map it.
-            // For now, let's just return what Regex gives us, which is byte offsets,
-            // BUT for this PoC we can do a quick char count up to that point if we want absolute correctness,
-            // or just note that these are byte offsets (Rust UTF-8).
-            // Let's implement char offset conversion for correctness.
-            let byte_start = mat.start();
-            let byte_end = mat.end();
-
-            let char_start = text[..byte_start].chars().count();
-            let char_len = text[byte_start..byte_end].chars().count();
-            let char_end = char_start + char_len;
-
-            results.push((token, char_start, char_end));
-        }
-    }
-    results
+    token_spans(text, str::to_owned)
 }
 
 /// Tokenize text and return normalized tokens with offsets pointing to original text.
@@ -159,25 +145,7 @@ fn tokenize_with_offsets(text: &str) -> Vec<(String, usize, usize)> {
 /// ```
 #[pyfunction]
 fn tokenize_with_normalized_offsets(text: &str) -> Vec<(String, usize, usize)> {
-    let re = get_token_regex();
-    let mut results = Vec::new();
-
-    for caps in re.captures_iter(text) {
-        if let Some(mat) = caps.get(0) {
-            let token = mat.as_str();
-            let normalized_token = fast_normalize(token, true, true);
-            
-            let byte_start = mat.start();
-            let byte_end = mat.end();
-            
-            let char_start = text[..byte_start].chars().count();
-            let char_len = text[byte_start..byte_end].chars().count();
-            let char_end = char_start + char_len;
-            
-            results.push((normalized_token, char_start, char_end));
-        }
-    }
-    results
+    token_spans(text, |token| fast_normalize(token, true, true))
 }
 
 /// Tier 1: Exact Lookup
