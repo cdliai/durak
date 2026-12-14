@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/durak-nlp.svg)](https://pypi.org/project/durak-nlp/)
 [![Python Versions](https://img.shields.io/pypi/pyversions/durak-nlp.svg)](https://pypi.org/project/durak-nlp/)
 [![Tests](https://github.com/cdliai/durak/actions/workflows/tests.yml/badge.svg)](https://github.com/cdliai/durak/actions/workflows/tests.yml)
-[![License](https://img.shields.io/badge/license-Durak%201.2-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.17477942.svg)](https://doi.org/10.5281/zenodo.17477942)
 
 <p align="center">
@@ -41,6 +41,8 @@ See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed design documentation.
 ```bash
 pip install durak-nlp
 ```
+
+The PyPI release has its own versioned documentation on the [package page](https://pypi.org/project/durak-nlp/). To use the Rust API described below with this checkout, follow [Building from Source](#building-from-source).
 
 ### Minimal Pipeline
 
@@ -248,6 +250,7 @@ durak/
 
 - **[Architecture Guide](docs/ARCHITECTURE.md)**: Design principles and component architecture
 - **[Examples](examples/)**: Basic and advanced usage demonstrations
+- **[Turkish brand mentions](benchmarks/brand_mentions/)**: compare Unicode and Turkish casing on annotated search and answer snippets, with exact offsets and inspectable errors.
 - **[Benchmarks](benchmarks/)**: Performance comparison and optimization tips
 - **[API Design Docs](docs/design/)**: Detailed component specifications
 - **[Changelog](CHANGELOG.md)**: Version history and migration guides
@@ -276,9 +279,9 @@ Run `python benchmarks/benchmark_rust_vs_python.py` to measure on your system.
 
 ## License
 
-Durak is distributed under the [Durak License v1.2](LICENSE). Commercial or institutional use requires explicit written permission from the author.
+The source on this branch is distributed under the [MIT License](LICENSE). For an older distribution, consult the license included with that version.
 
 ---
 
-**Homepage**: [karagoz.io](https://karagoz.io)
+**Homepage**: [CDLI](https://cdli.ai)
 **Repository**: [github.com/cdliai/durak](https://github.com/cdliai/durak)

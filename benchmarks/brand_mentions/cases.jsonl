@@ -1,0 +1,26 @@
+{"id": "exact", "name": "Turna Yazılım", "text": "Turna Yazılım için bir yorum var.", "spans": [[0, 13]]}
+{"id": "punctuation", "name": "Turna Yazılım", "text": "(Turna Yazılım) nasıl çalışıyor?", "spans": [[1, 14]]}
+{"id": "suffix", "name": "Koru", "text": "Koru'nun fiyatı arttı.", "spans": [[0, 4]]}
+{"id": "curly-suffix", "name": "Koru", "text": "Koru’yu önerdiler.", "spans": [[0, 4]]}
+{"id": "dotted-lowercase", "name": "İzlek", "text": "Aranan marka izlek.", "spans": [[13, 18]]}
+{"id": "dotless", "name": "Işın", "text": "ışın sensör fiyatları", "spans": [[0, 4]]}
+{"id": "mixed-casing", "name": "Işık Veri", "text": "IŞIK VERİ rapor sundu.", "spans": [[0, 9]]}
+{"id": "repeat", "name": "İzlek", "text": "izlek ve İzlek’ten iki yanıt.", "spans": [[0, 5], [9, 14]]}
+{"id": "combining-dot", "name": "İzlek", "text": "📍 İZLEK’te neler var?", "spans": [[2, 8]]}
+{"id": "combining-cedilla", "name": "Çizim Evi", "text": "Çizim Evi ile görüştüm.", "spans": [[0, 10]]}
+{"id": "wide-space", "name": "Koru Veri", "text": "Koru  Veri fiyat listesi", "spans": [[0, 10]]}
+{"id": "digit-brand", "name": "Ada 24", "text": "En çok Ada 24 arandı.", "spans": [[7, 13]]}
+{"id": "similar-number", "name": "Ada 24", "text": "Ada 240 yeni sürümünü duyurdu.", "spans": []}
+{"id": "substring", "name": "Koru", "text": "Koruma seçenekleri genişledi.", "spans": []}
+{"id": "reversed", "name": "Turna Yazılım", "text": "Yazılım ekibine Turna katıldı.", "spans": []}
+{"id": "intervening-word", "name": "Turna Yazılım", "text": "Turna eski yazılım paketini açtı.", "spans": []}
+{"id": "separator", "name": "Koru Veri", "text": "Koru, veri aktarımını açıkladı.", "spans": []}
+{"id": "other-name", "name": "Sır", "text": "Sir bu örnekte başka bir markadır.", "spans": []}
+{"id": "other-name-uppercase", "name": "Sir", "text": "SIR yeni mağazasını açtı.", "spans": []}
+{"id": "dotted-distinction", "name": "İlgi", "text": "Ilgı farklı bir ürün serisidir.", "spans": []}
+{"id": "diacritic", "name": "Kâr", "text": "Kar yarın başlayacak.", "spans": []}
+{"id": "ambiguous-common-word", "name": "Turna", "text": "Gölde bir turna gördük.", "spans": []}
+{"id": "unmarked-suffix", "name": "Koru", "text": "Müşteri Korudan satın aldı.", "spans": [[8, 12]]}
+{"id": "visible-and-unrelated", "name": "Koru", "text": "Koruluk kapandı, Koru ise açık.", "spans": [[17, 21]]}
+{"id": "undeclared-alias", "name": "Kuzey Işık", "text": "Faturada kısaca KI yazıyor.", "spans": [[16, 18]]}
+{"id": "separate-channels", "name": "Turna", "text": "Turna önerildi, kaynak olarak başka bir şirket gösterildi.", "spans": [[0, 5]]}
