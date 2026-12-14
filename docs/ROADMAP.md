@@ -21,6 +21,7 @@
 
 ## 3. Testing & Quality (Ongoing)
 - **Unit tests**: cover each module (cleaning, stopwords, tokenizer, lemma adapters, pipeline) using curated text fixtures reflecting Turkish morphology challenges (suffix chains, apostrophes, abbreviations).
+- **Turkish digital text**: extend the [brand-mention evaluation](../benchmarks/brand_mentions/) with independently annotated search queries and answer snippets. Track false positives from common words separately from missed aliases.
 - **Corpus validation**: maintain `tests/data/corpus_validator.py` and shared fixtures to enforce diacritic preservation, particle boundaries, and stopword correctness on sample corpora.
 - **Regression suites**: maintain snapshot tests for frequency outputs and lemmatisation results to detect model/version drift; store fixtures under `tests/data/`.
 - **Continuous Integration**: GitHub Actions pipeline running lint, tests, and type-checks on Python 3.9–3.12 and multiple OS targets.

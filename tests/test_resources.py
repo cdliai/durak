@@ -27,7 +27,8 @@ def _content_lines(text: str) -> list[str]:
 
 @pytest.mark.parametrize("name", EMBEDDED)
 def test_embedded_copy_matches_checkout(name, tmp_path, monkeypatch):
-    on_disk = (_resources.RESOURCES_DIR / name).read_text(encoding="utf-8")
+    checkout_resources = Path(__file__).resolve().parents[1] / "resources"
+    on_disk = (checkout_resources / name).read_text(encoding="utf-8")
 
     # pretend we're installed: the resources folder isn't there
     monkeypatch.setattr(_resources, "RESOURCES_DIR", tmp_path)

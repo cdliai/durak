@@ -178,38 +178,24 @@ def lemmatize(
     output_format = kwargs.get("format", "text")
 
     if output_format == "json":
-        result = json.dumps(
-            {"tokens": list(tokens), "lemmas": results},
-            ensure_ascii=False,
-            indent=2,
-        )
-    elif output_format == "jsonl":
-        result = "\n".join(
-            json.dumps(
-                {"token": t, "lemma": lemma},
-                ensure_ascii=False,
-            )
-            for t, lemma in zip(tokens, results)
-        )
-    else:
-        for token, lemma in zip(tokens, results):
+        payload: dict[str, Any] = {"tokens": list(tokens), "lemmas": results}
+        if metrics:
+            payload["metrics"] = lemmatizer_obj.get_metrics().to_dict()
+        click.echo(json.dumps(payload, ensure_ascii=False, indent=2))
+        return
+
+    for token, lemma in zip(tokens, results):
+        if output_format == "jsonl":
+            click.echo(json.dumps({"token": token, "lemma": lemma}, ensure_ascii=False))
+        else:
             click.echo(f"{token} → {lemma}")
-        result = ""
 
     if metrics:
-        if output_format != "text":
-            metrics_obj = lemmatizer_obj.get_metrics()
-            if output_format == "json":
-                result = result.rstrip("}") + f', "metrics": {metrics_obj.to_dict()}}}'
-            else:
-                result += "\n" + json.dumps(
-                    {"metrics": metrics_obj.to_dict()}, ensure_ascii=False
-                )
+        summary = lemmatizer_obj.get_metrics()
+        if output_format == "jsonl":
+            click.echo(json.dumps({"metrics": summary.to_dict()}, ensure_ascii=False))
         else:
-            click.echo("\n" + str(lemmatizer_obj.get_metrics()))
-
-    if output_format != "text":
-        click.echo(result)
+            click.echo("\n" + str(summary))
 
 
 @cli.command(name="tokenize")
