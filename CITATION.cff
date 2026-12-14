@@ -13,7 +13,7 @@ identifiers:
   - type: url
     value: "https://github.com/cdliai/durak"
 version: "0.4.0"
-date-released: 2025-01-15
+date-released: 2026-12-15
 repository-code: "https://github.com/cdliai/durak"
 license: "MIT"
 keywords:
@@ -32,4 +32,4 @@ preferred-citation:
   doi: "10.5281/zenodo.17477942"
   url: "https://github.com/cdliai/durak"
   version: "v0.4.0"
-  date-released: 2025-01-15
+  date-released: 2026-12-15
