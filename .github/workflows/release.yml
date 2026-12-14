@@ -1,9 +1,7 @@
 name: Publish Release
 
-# Builds wheels for every supported platform/interpreter plus an sdist and
-# publishes them to PyPI with trusted publishing when a v* tag is pushed.
-# The extension isn't abi3, so each platform needs one wheel per Python
-# version; --find-interpreter builds all of them.
+# Build one stable-ABI wheel per platform for standard CPython 3.9+.
+# Tag builds publish with PyPI trusted publishing. Manual runs only build.
 
 on:
   push:
@@ -41,7 +39,7 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --locked --out dist --find-interpreter
+          args: --release --locked --out dist
           manylinux: auto
       - uses: actions/upload-artifact@v4
         with:
@@ -63,7 +61,7 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --locked --out dist --find-interpreter
+          args: --release --locked --out dist
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-macos-${{ matrix.target }}
@@ -77,7 +75,7 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           target: x64
-          args: --release --locked --out dist --find-interpreter
+          args: --release --locked --out dist
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-windows-x64
