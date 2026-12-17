@@ -1,0 +1,3 @@
+# Keep checksummed and embedded language resources identical on every platform.
+resources/**/*.txt text eol=lf
+resources/**/*.json text eol=lf

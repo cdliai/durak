@@ -2,6 +2,8 @@ import durak
 import pytest
 from durak.tokenizer import tokenize_with_normalized_offsets, tokenize_with_offsets
 
+pytest.importorskip("durak._durak_core")
+
 
 def test_offset_mapping():
     text = "Ali gel."
