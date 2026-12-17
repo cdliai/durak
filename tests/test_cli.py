@@ -6,6 +6,8 @@ import json
 import subprocess
 import sys
 
+import pytest
+
 
 def test_cli_exists():
     """Test that CLI module exists and is importable."""
@@ -176,3 +178,35 @@ def test_cli_lemmatize_with_strategy():
         encoding="utf-8",
     )
     assert result.returncode == 0
+
+
+@pytest.mark.parametrize("output_format", ["json", "jsonl"])
+def test_lemmatize_metrics_are_machine_readable(output_format):
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "durak.cli",
+            "lemmatize",
+            "kitaplar",
+            "evler",
+            "--metrics",
+            "--format",
+            output_format,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if output_format == "json":
+        payload = json.loads(result.stdout)
+        assert payload["tokens"] == ["kitaplar", "evler"]
+        assert payload["lemmas"] == ["kitap", "ev"]
+        metrics = payload["metrics"]
+    else:
+        first, second, summary = map(json.loads, result.stdout.splitlines())
+        assert first == {"token": "kitaplar", "lemma": "kitap"}
+        assert second == {"token": "evler", "lemma": "ev"}
+        metrics = summary["metrics"]
+    assert metrics["total_calls"] == 2

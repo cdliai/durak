@@ -2,13 +2,10 @@ import durak
 import pytest
 from durak.tokenizer import tokenize_with_normalized_offsets, tokenize_with_offsets
 
+pytest.importorskip("durak._durak_core")
+
 
 def test_offset_mapping():
-    try:
-        import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
-
     text = "Ali gel."
     # Ali (0,3), space (3,4), gel (4,7), . (7,8)
     # Our regex captures words and punctuation, but not spaces (unless they match?)
@@ -32,11 +29,6 @@ def test_offset_mapping():
 
 
 def test_turkish_offsets():
-    try:
-        import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
-
     # Turkish characters have multi-byte UTF-8 representations.
     # Char offset logic must handle this. 'İ' is 2 bytes.
     text = "İğne"
@@ -53,11 +45,6 @@ def test_turkish_offsets():
 
 
 def test_mixed_content():
-    try:
-        import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
-
     text = "Koş! (Hızlıca)"
     # Koş -> 0-3
     # ! -> 3-4
@@ -80,11 +67,6 @@ def test_mixed_content():
 
 def test_normalized_offsets_istanbul():
     """Test İ→i normalization while preserving original offsets."""
-    try:
-        import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
-
     text = "İstanbul"
     tokens = tokenize_with_normalized_offsets(text)
 
@@ -97,11 +79,6 @@ def test_normalized_offsets_istanbul():
 
 def test_normalized_offsets_i_dotless():
     """Test I→ı normalization while preserving original offsets."""
-    try:
-        import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
-
     text = "IĞDIR"
     tokens = tokenize_with_normalized_offsets(text)
 
@@ -114,11 +91,6 @@ def test_normalized_offsets_i_dotless():
 
 def test_normalized_offsets_apostrophe():
     """Test apostrophe handling with normalization."""
-    try:
-        import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
-
     text = "Ankara'da"
     tokens = tokenize_with_normalized_offsets(text)
 
@@ -131,11 +103,6 @@ def test_normalized_offsets_apostrophe():
 
 def test_normalized_offsets_sentence():
     """Test a full sentence with mixed case and Turkish characters."""
-    try:
-        import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
-
     text = "İstanbul'a gittim."
     tokens = tokenize_with_normalized_offsets(text)
 
@@ -160,11 +127,6 @@ def test_normalized_offsets_sentence():
 
 def test_normalized_offsets_ner_use_case():
     """Simulate NER use case: labels reference original text, tokens are normalized."""
-    try:
-        import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
-
     # Simulated labeled data: entity "İstanbul" at position 0-8
     text = "İstanbul güzel bir şehir."
     entity_label = {"text": "İstanbul", "start": 0, "end": 8, "label": "LOC"}
