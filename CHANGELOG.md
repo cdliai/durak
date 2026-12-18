@@ -4,12 +4,13 @@ All notable changes to Durak will be documented here. This project adheres to [S
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
 - Apply front/back vowel harmony to default suffix stripping and fix the Python benchmark baseline.
 - Correct the Turkish lookup dictionary and suffix ordering. Preserve known roots and add a regression set for unseen forms.
 - Match hyphenated words and curly apostrophes across Python and Rust tokenizers.
 - Honor case flags and stopword metadata overrides. Preserve apostrophes when joining tokens before filtering.
 - Reject raw text passed to token-only pipeline steps and share processing between CLI commands.
-
 - Add Turkish syllable splitting, counting and structure analysis (#50).
 - Cache lemmatization results per instance with configurable limits and separate LRU statistics (#96).
 - Add emoji sentiment tokens and structured records with an embedded dictionary (#107). Preserve CJK text during emoji removal and group joined emoji sequences.
@@ -196,7 +197,8 @@ stopwords = _durak_core.get_stopwords_base()  # Fast!
 - Introduced regex-based tokenizer, sentence splitting, and corpus validator integration.
 - Provided development tooling (pytest, ruff, mypy configs) and packaging metadata for TestPyPI/PyPI releases.
 
-[Unreleased]: https://github.com/cdliai/durak/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/cdliai/durak/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/cdliai/durak/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/cdliai/durak/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/cdliai/durak/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/cdliai/durak/compare/v0.2.4...v0.3.0

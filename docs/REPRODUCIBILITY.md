@@ -18,6 +18,6 @@ print(json.dumps(record, ensure_ascii=False, sort_keys=True))
 
 The legacy `build_date` field is the resource manifest timestamp. `rust_version` is the minimum declared in Cargo.toml. Record `rustc --version` separately for a source build. A development checkout may have the same package version as a published wheel, so include `git rev-parse HEAD`.
 
-The resource manifest contains SHA256 digests and integer counts. On main, `lemma_dictionary` identifies the lookup table. The `lemma_suffixes` key identifies an older example file. Runtime suffix tables are code. If you supply custom stopwords, hash those files separately.
+The resource manifest contains SHA256 digests and integer counts. In 0.5.0, `lemma_dictionary` identifies the lookup table. The `lemma_suffixes` key identifies an older example file. Runtime suffix tables are code. If you supply custom stopwords, hash those files separately.
 
 See [resource changes](../resources/CHANGELOG.md), [evaluation notes](../resources/tr/lemmas/eval/README.md) and [citation metadata](../CITATION.cff).

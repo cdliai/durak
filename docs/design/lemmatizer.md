@@ -40,7 +40,7 @@ The heuristic path reuses ordered suffix tables, checks root length in character
 
 Use `lookup` if an unlisted token must remain unchanged. Validation is still heuristic and cannot guarantee grammatical correctness. Include an unchanged example alongside each proposed stripping rule.
 
-## Cache and metrics on main
+## Cache and metrics in 0.5.0
 
 ```python
 from durak import Lemmatizer

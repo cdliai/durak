@@ -4,14 +4,14 @@ build-backend = "maturin"
 
 [project]
 name = "durak-nlp"
-version = "0.4.1"
-description = "Turkish NLP in Python and Rust by CDLI. Tokenization, character offsets, normalization and lemmatization."
+version = "0.5.0"
+description = "CDLI · Python ve Rust ile Türkçe metin işleme / Turkish NLP for tokenization, lemmatization and syllabification"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Fatih Burak Karagöz", email = "dev@karagoz.io" }]
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["turkish nlp", "text processing", "preprocessing", "lemmatization", "tokenization", "turkish", "rust", "cdli"]
+keywords = ["turkish nlp", "text processing", "preprocessing", "lemmatization", "tokenization", "turkish", "rust", "cdli", "türkçe", "doğal dil işleme", "syllabification"]
 dependencies = ["click>=8.0.0"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -36,7 +36,8 @@ Repository = "https://github.com/cdliai/durak"
 Issues = "https://github.com/cdliai/durak/issues"
 Documentation = "https://github.com/cdliai/durak/wiki"
 Changelog = "https://github.com/cdliai/durak/blob/main/CHANGELOG.md"
-Organization = "https://cdli.ai"
+"Türkçe rehber" = "https://github.com/cdliai/durak/wiki/Turkce"
+"CDLI Open Source" = "https://cdli.ai/acik-kaynak"
 
 [project.optional-dependencies]
 dev = [
