@@ -143,6 +143,9 @@ impl MorphotacticClassifier {
         verbal_map.insert("muş", VerbalSlot::TenseAspect);
         verbal_map.insert("müş", VerbalSlot::TenseAspect);
 
+        verbal_map.insert("ar", VerbalSlot::TenseAspect);
+        verbal_map.insert("er", VerbalSlot::TenseAspect);
+
         // Verbal Person
         verbal_map.insert("m", VerbalSlot::Person);
         verbal_map.insert("n", VerbalSlot::Person);
@@ -161,6 +164,13 @@ impl MorphotacticClassifier {
             nominal_map,
             verbal_map,
         }
+    }
+
+    /// A possible tense marker immediately before plural agreement.
+    pub fn has_tense_ending(&self, stem: &str) -> bool {
+        self.verbal_map.iter().any(|(&ending, &slot)| {
+            slot == VerbalSlot::TenseAspect && stem.ends_with(ending)
+        })
     }
 
     /// Classify a suffix into its morphotactic slot
@@ -194,6 +204,12 @@ impl MorphotacticClassifier {
         let has_ambiguous = suffixes
             .iter()
             .any(|s| self.nominal_map.contains_key(s) && self.verbal_map.contains_key(s));
+
+        if suffixes.last().is_some_and(|s| matches!(*s, "lar" | "ler"))
+            && self.try_validate_as_verbal(suffixes)
+        {
+            return true;
+        }
 
         if has_ambiguous {
             // Try both paradigms
@@ -245,7 +261,13 @@ impl MorphotacticClassifier {
     fn try_validate_as_verbal(&self, suffixes: &[&str]) -> bool {
         let mut slots = Vec::new();
         for suffix in suffixes {
-            if let Some(&slot) = self.verbal_map.get(suffix) {
+            // After a tense, plural marks third person agreement. Elsewhere
+            // keep the nominal interpretation of -lar/-ler.
+            if matches!(*suffix, "lar" | "ler")
+                && slots.last() == Some(&SuffixSlot::Verbal(VerbalSlot::TenseAspect))
+            {
+                slots.push(SuffixSlot::Verbal(VerbalSlot::Person));
+            } else if let Some(&slot) = self.verbal_map.get(suffix) {
                 slots.push(SuffixSlot::Verbal(slot));
             } else {
                 // Not in verbal paradigm

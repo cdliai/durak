@@ -10,6 +10,7 @@ import pytest
 from durak import _resources
 
 EMBEDDED = [
+    "tr/config/apostrophes.txt",
     "tr/emoji_sentiment.json",
     "tr/stopwords/metadata.json",
     "tr/stopwords/base/turkish.txt",
@@ -50,3 +51,45 @@ def test_unknown_missing_file_still_raises(tmp_path, monkeypatch):
         _resources.read_text(tmp_path / "tr" / "nope.txt")
     with pytest.raises(FileNotFoundError):
         _resources.read_text(Path("/definitely/not/here.txt"))
+
+
+def test_lemma_inventory():
+    from hashlib import sha256
+
+    from durak import get_resource_info
+    from durak._durak_core import lookup_lemma
+
+    path = _resources.RESOURCES_DIR / "tr/lemmas/turkish_lemma_dict.txt"
+    rows = path.read_text(encoding="utf-8").splitlines()
+    info = get_resource_info()["lemma_dictionary"]
+    assert info["checksum"] == sha256(path.read_bytes()).hexdigest()
+    assert info["item_count"] == len(rows)
+    forms = dict(line.split("\t") for line in rows)
+    assert len(forms) == len(rows)
+    for word, root in forms.items():
+        assert word.isalpha() and root.isalpha()
+        assert lookup_lemma(word) == root
+    for word in ["arabaa", "öğrencii", "anlaiyor", "gelmak", "okullар"]:
+        assert lookup_lemma(word) is None
+    for word, root in [
+        ("öğrenciyi", "öğrenci"),
+        ("okullar", "okul"),
+        ("şehre", "şehir"),
+        ("gidiyoruz", "git"),
+        ("yürüyeceğiz", "yürü"),
+        ("başlıyor", "başla"),
+    ]:
+        assert lookup_lemma(word) == root
+
+
+def test_unseen_fixture_is_outside_lookup():
+    from durak._durak_core import lookup_lemma
+
+    path = _resources.RESOURCES_DIR / "tr/lemmas/eval/unseen.tsv"
+    words = [
+        line.split("\t")[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith("#")
+    ]
+    assert len(set(words)) == len(words) > 0
+    assert all(lookup_lemma(word) is None for word in words)

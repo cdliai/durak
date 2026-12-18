@@ -305,7 +305,7 @@ def _resolve_stopword_set(
     case_sensitive: bool,
 ) -> frozenset[str]:
     if resource is None:
-        if case_sensitive:
+        if case_sensitive or metadata_path is not None:
             words = load_stopword_resource(
                 DEFAULT_STOPWORD_RESOURCE,
                 metadata_path=metadata_path,

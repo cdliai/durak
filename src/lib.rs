@@ -5,7 +5,6 @@ mod vowel_harmony;
 
 use pyo3::prelude::*;
 use regex::Regex;
-// will be keeping for backward compatability
 use serde::{Deserialize, Serialize};
 use root_validator::RootValidator;
 use std::collections::HashMap;
@@ -19,7 +18,6 @@ static STOPWORDS_TR_DATA: &str = include_str!("../resources/tr/stopwords/base/tu
 static STOPWORDS_METADATA_DATA: &str = include_str!("../resources/tr/stopwords/metadata.json");
 static STOPWORDS_SOCIAL_MEDIA_DATA: &str = include_str!("../resources/tr/stopwords/domains/social_media.txt");
 static RESOURCE_METADATA: &str = include_str!("../resources/metadata.json");
-// incoming change will be moved into bayesian clustering in later updates
 static LEMMA_DICT_DATA: &str = include_str!("../resources/tr/lemmas/turkish_lemma_dict.txt");
 
 static LEMMA_DICT: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
@@ -50,17 +48,7 @@ fn get_lemma_dict() -> &'static HashMap<&'static str, &'static str> {
 
 /// Check if a word is a known lemma (root form) in the dictionary
 fn is_known_lemma(word: &str) -> bool {
-    let dict = get_lemma_dict();
-
-    // Check if word is a lemma (appears as value in dictionary)
-    // OR if word maps to itself (is both inflected form and lemma)
-    if let Some(&lemma) = dict.get(word) {
-        // Word is in dictionary, check if it's the lemma form
-        return lemma == word;
-    }
-
-    // Also check if any entry has this as its lemma
-    dict.values().any(|&lemma| lemma == word)
+    root_validator::get_valid_roots().contains(word)
 }
 
 fn get_token_regex() -> &'static Regex {
@@ -70,9 +58,8 @@ fn get_token_regex() -> &'static Regex {
         let pattern = r"(?x)
             (https?://[^\s]+|www\.[^\s]+) |          # URL
             ([:;=8][-^']?[)DPOo(\[/\\]) |            # Emoticon
-            ([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+(?:'[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)?) | # Apostrophe
             (\d+(?:[.,]\d+)*(?:[-–]\d+)?) |          # Number
-            ([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+(?:-[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)*) | # Word
+            ([A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+(?:-[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)*(?:['’][A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)?) | # Word
             ([^\w\s])                                # Punctuation
         ";
         Regex::new(pattern).expect("Invalid regex pattern")
@@ -89,27 +76,16 @@ fn get_token_regex() -> &'static Regex {
 #[pyfunction]
 #[pyo3(signature = (text, lowercase = true, handle_turkish_i = true))]
 fn fast_normalize(text: &str, lowercase: bool, handle_turkish_i: bool) -> String {
-    // Rust handles Turkish I/ı conversion correctly and instantly
-    // "Single Pass" allocation for maximum speed
-    text.chars().map(|c| {
-        // First, handle Turkish I/İ conversion if enabled
-        let c = if handle_turkish_i {
-            match c {
-                'İ' => 'i',
-                'I' => 'ı',
-                _ => c
-            }
-        } else {
-            c
-        };
-        
-        // Then, apply lowercasing if enabled
-        if lowercase {
-            c.to_lowercase().next().unwrap_or(c)
-        } else {
-            c
-        }
-    }).collect()
+    if !lowercase {
+        return text.to_owned();
+    }
+    text.chars()
+        .map(|c| match c {
+            'İ' if handle_turkish_i => 'i',
+            'I' if handle_turkish_i => 'ı',
+            _ => c.to_lowercase().next().unwrap_or(c),
+        })
+        .collect()
 }
 
 /// Regex matches use byte offsets. Count each gap and token once to produce
@@ -182,8 +158,6 @@ mod suffixes {
         // Possessive + Case combinations
         "ımızdan",
         "imizden",
-        "ındanan",
-        "indenan",
         // Verbal compound: gel-me-di-m = didn't come
         "medim",
         "madım",
@@ -280,6 +254,32 @@ fn sorted_suffixes(compounds: &[&'static str]) -> Vec<(&'static str, usize)> {
     entries
 }
 
+/// A plural is the innermost nominal slot. A bare -lar/-ler can also
+/// mark verbal agreement. Continue only for a plausible tense marker,
+/// requiring lexical support for the ambiguous aorist (defter vs. sever).
+fn stop_after_plural(stem: &str, suffix: &str) -> bool {
+    if !suffix.starts_with("lar") && !suffix.starts_with("ler") {
+        return false;
+    }
+    if suffix != "lar" && suffix != "ler" {
+        return true;
+    }
+    if let Some(root) = stem.strip_suffix("ar").or_else(|| stem.strip_suffix("er")) {
+        return !is_known_lemma(root);
+    }
+    !morphotactic_classifier().has_tense_ending(stem)
+}
+
+fn morphotactic_classifier() -> &'static morphotactics::MorphotacticClassifier {
+    static INSTANCE: OnceLock<morphotactics::MorphotacticClassifier> = OnceLock::new();
+    INSTANCE.get_or_init(morphotactics::MorphotacticClassifier::new)
+}
+
+fn harmonic_ending(candidate: &str, suffix: &str) -> bool {
+    suffixes::FIXED_MORPHEMES.contains(&suffix)
+        || vowel_harmony::check_vowel_harmony(candidate, suffix)
+}
+
 /// Tier 2: Heuristic suffix stripping
 #[pyfunction]
 fn strip_suffixes(word: &str) -> String {
@@ -287,14 +287,16 @@ fn strip_suffixes(word: &str) -> String {
     let sorted = ALL.get_or_init(|| sorted_suffixes(suffixes::COMPOUND_SUFFIXES));
     let mut current = word;
     let mut changed = true;
-    while changed {
+    while changed && !is_known_lemma(current) {
         changed = false;
         let current_len = current.chars().count();
         for &(suffix, suffix_len) in sorted {
             if let Some(candidate) = current.strip_suffix(suffix) {
                 // Avoid stripping very short two-letter suffixes from short tokens:
                 // this prevents common over-stripping such as `kiler` -> `kil`.
-                if suffix_len <= 2 && current_len <= 5 {
+                if suffix_len <= 2 && current_len <= 5
+                    && (current == word || !is_known_lemma(candidate))
+                {
                     continue;
                 }
 
@@ -308,6 +310,14 @@ fn strip_suffixes(word: &str) -> String {
                     continue;
                 }
 
+                // Do not reinterpret a rejected plural as a shorter verbal
+                // ending (e.g. kitap-ler as kitapl-er).
+                if !harmonic_ending(candidate, suffix) {
+                    return current.to_owned();
+                }
+                if stop_after_plural(candidate, suffix) {
+                    return candidate.to_owned();
+                }
                 current = candidate;
                 changed = true;
                 break;
@@ -344,12 +354,13 @@ fn strip_suffixes_validated(
         }
     }
 
-    let dictionary = get_lemma_dict();
+    if is_known_lemma(word) {
+        return word.to_owned();
+    }
 
     let validator = RootValidator::new(min_root_length, strict);
-    let morphotactics = morphotactics::MorphotacticClassifier::new();
+    let morphotactics = morphotactic_classifier();
     let mut current = word.to_string();
-    let mut best_result = word.to_string(); // Track best valid result
     let mut stripped_suffixes: Vec<&str> = Vec::new();
 
     // Phase 1: Try compound suffixes first (longest match)
@@ -358,13 +369,18 @@ fn strip_suffixes_validated(
             let candidate = &current[..current.len() - suffix.len()];
             let is_valid_root = validator.is_valid_root(candidate);
             let has_harmony =
-                !check_harmony || vowel_harmony::check_vowel_harmony(candidate, suffix);
+                !check_harmony || harmonic_ending(candidate, suffix);
             let valid_morphotactics = morphotactics.validate_sequence(&[suffix]);
 
+            if is_valid_root && !has_harmony {
+                return current;
+            }
             if is_valid_root && has_harmony && valid_morphotactics && !candidate.is_empty() {
+                if stop_after_plural(candidate, suffix) {
+                    return candidate.to_owned();
+                }
                 current = candidate.to_string();
                 stripped_suffixes.push(suffix);
-                best_result = current.clone();
                 break;
             }
         }
@@ -378,21 +394,19 @@ fn strip_suffixes_validated(
     let mut iterations = 0;
     const MAX_ITERATIONS: usize = 10;
 
-    while changed && iterations < MAX_ITERATIONS {
+    while changed && iterations < MAX_ITERATIONS && !is_known_lemma(&current) {
         changed = false;
         iterations += 1;
-
-        // In strict mode, dictionary hits are treated as final roots.
-        if strict && dictionary.contains_key(&current.as_str()) {
-            break;
-        }
 
         let current_len = current.chars().count();
         for &(suffix, suffix_len) in singles {
             if current.ends_with(suffix) {
                 // Match the behavior of the non-validated stripper for short suffixes:
                 // keep conservative stripping for very short words.
-                if suffix_len <= 2 && current_len <= 5 {
+                if suffix_len <= 2 && current_len <= 5
+                    && (stripped_suffixes.is_empty()
+                        || !is_known_lemma(&current[..current.len() - suffix.len()]))
+                {
                     continue;
                 }
 
@@ -415,29 +429,23 @@ fn strip_suffixes_validated(
                 // Build hypothetical suffix sequence for morphotactic validation
                 let mut test_sequence = vec![suffix];
                 test_sequence.extend(stripped_suffixes.iter().rev());
-                test_sequence.reverse();
+                // Removals run outside-in. Validation runs from the root out.
 
                 // Validate all conditions
                 let is_valid_root = validator.is_valid_root(candidate);
-                let has_harmony = !check_harmony || {
-                    if suffixes::FIXED_MORPHEMES.contains(&suffix) {
-                        true
-                    } else {
-                        vowel_harmony::check_vowel_harmony(candidate, suffix)
-                    }
-                };
+                let has_harmony = !check_harmony || harmonic_ending(candidate, suffix);
+                if !has_harmony && matches!(suffix, "lar" | "ler") {
+                    return current;
+                }
                 let valid_morphotactics = morphotactics.validate_sequence(&test_sequence);
 
                 // Only strip if ALL conditions are met
                 if is_valid_root && has_harmony && valid_morphotactics {
-                    // If candidate is in dictionary, this is our answer - stop here
-                    if dictionary.contains_key(&candidate) {
-                        return candidate.to_string();
+                    if stop_after_plural(candidate, suffix) {
+                        return candidate.to_owned();
                     }
-
                     current = candidate.to_string();
                     stripped_suffixes.push(suffix);
-                    best_result = current.clone();
                     changed = true;
                     break;
                 }
@@ -445,17 +453,12 @@ fn strip_suffixes_validated(
         }
     }
 
-    // Final check: if current is in dictionary, prefer it
-    if strict && dictionary.contains_key(&current.as_str()) {
-        return current;
-    }
+    current
+}
 
-    // Otherwise return the best valid result found
-    if validator.is_valid_root(&current) {
-        current
-    } else {
-        best_result
-    }
+#[pyfunction]
+fn get_apostrophes() -> &'static str {
+    include_str!("../resources/tr/config/apostrophes.txt")
 }
 
 /// Load the same sentiment data in wheels and source installs.
@@ -546,7 +549,7 @@ struct ResourceMetadata {
 }
 
 /// Get build information for reproducibility tracking.
-/// Returns a dictionary with Durak version, build date, and Rust compiler version.
+/// Return package version, resource manifest time and Cargo minimum Rust version.
 ///
 /// # Example
 /// ```python
@@ -566,7 +569,7 @@ fn get_build_info() -> HashMap<String, String> {
         info.insert("build_date".to_string(), metadata.build_date);
     }
     
-    // Rust version - use option_env! with fallback for robustness
+    // Minimum compiler declared in Cargo.toml.
     let rust_version = env!("CARGO_PKG_RUST_VERSION");
     info.insert("rust_version".to_string(), rust_version.to_string());
     
@@ -625,6 +628,7 @@ fn _durak_core(_py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(syllabification::syllable_count, m)?)?;
 
     // Embedded resource accessors
+    m.add_function(wrap_pyfunction!(get_apostrophes, m)?)?;
     m.add_function(wrap_pyfunction!(get_emoji_sentiment, m)?)?;
     m.add_function(wrap_pyfunction!(get_detached_suffixes, m)?)?;
     m.add_function(wrap_pyfunction!(get_stopwords_base, m)?)?;
@@ -885,34 +889,86 @@ mod tests {
 
     #[test]
     fn test_morphotactic_validation() {
-        // Test that morphotactic constraints prevent invalid suffix sequences
-
-        // Valid sequences should work
-        let valid_cases = vec![
-            // kitap+lar+ım+da (Plural → Possessive → Case)
+        for (word, root) in [
             ("kitaplarımda", "kitap"),
-            // ev+ler+imiz+den (Plural → Possessive → Case)
+            ("telefonlarımda", "telefon"),
             ("evlerimizden", "ev"),
-        ];
-
-        for (word, expected_root) in valid_cases {
-            let result = strip_suffixes_validated(word, false, 2, true);
-            assert!(
-                result.contains(expected_root),
-                "Valid sequence: {} should lemmatize to contain '{}', got '{}'",
-                word,
-                expected_root,
-                result
-            );
+            ("çocuklarım", "çocuk"),
+        ] {
+            assert_eq!(strip_suffixes_validated(word, false, 2, true), root, "{word}");
         }
+        assert_ne!(strip_suffixes_validated("kitapdalar", false, 2, true), "kitap");
+    }
 
-        // Invalid sequences should be rejected (stay closer to original)
-        // Note: We can't easily construct invalid forms because they don't exist
-        // in natural Turkish. The validation prevents theoretical over-stripping.
+    #[test]
+    fn plural_ends_nominal_stripping() {
+        for (form, root) in [
+            ("defterlerden", "defter"), ("yıldızlar", "yıldız"),
+            ("biletler", "bilet"), ("haberler", "haber"),
+            ("yazmışlar", "yaz"), ("severler", "sev"), ("geldiler", "gel"),
+        ] {
+            assert_eq!(strip_suffixes(form), root, "{form}");
+            assert_eq!(strip_suffixes_validated(form, false, 2, true), root, "{form}");
+        }
+    }
 
-        // Example: If we had *"kitapdalar" (Case+Plural, wrong order),
-        // the validator would reject stripping "lar" after "da" was already stripped.
-        // This is tested in morphotactics module tests.
+    #[test]
+    fn preserve_free_roots() {
+        for root in ["veri", "yapı", "tanı", "altyapı", "renk", "kent", "girişim", "toplum"] {
+            let suffix = if ["veri", "renk", "kent", "girişim"].contains(&root) { "ler" } else { "lar" };
+            assert_eq!(strip_suffixes_validated(&format!("{root}{suffix}"), false, 2, true), root);
+        }
+        for root in ["girişim", "toplum"] {
+            assert_eq!(strip_suffixes(root), root);
+        }
+    }
+
+    #[test]
+    fn normalize_turkish_i() {
+        assert_eq!(fast_normalize("IĞDIR İZMİR", true, true), "ığdır izmir");
+    }
+
+    #[test]
+    fn normalize_flags() {
+        assert_eq!(fast_normalize("İIĞ", true, false), "iiğ");
+        for flag in [true, false] {
+            assert_eq!(fast_normalize("İIĞ", false, flag), "İIĞ");
+        }
+    }
+
+    #[test]
+    fn normalize_empty_and_symbols() {
+        for text in ["", "123 🏠!", "şçüöğ"] {
+            assert_eq!(fast_normalize(text, true, true), text);
+        }
+    }
+
+    #[test]
+    fn offsets_empty() {
+        assert!(tokenize_with_offsets("  ").is_empty());
+        assert!(tokenize_with_offsets("").is_empty());
+    }
+
+    #[test]
+    fn offsets_multibyte() {
+        assert_eq!(tokenize_with_offsets("şu 🏠!"), vec![
+            ("şu".into(), 0, 2), ("🏠".into(), 3, 4), ("!".into(), 4, 5)
+        ]);
+    }
+
+    #[test]
+    fn offsets_compounds() {
+        assert_eq!(tokenize_with_offsets("e-posta Ankara’da"), vec![
+            ("e-posta".into(), 0, 7), ("Ankara’da".into(), 8, 17)
+        ]);
+    }
+
+    #[test]
+    fn offsets_normalized() {
+        assert_eq!(tokenize_with_offsets("İ I ı i").last().unwrap().2, 7);
+        assert_eq!(tokenize_with_normalized_offsets("  İĞNE 3,5"), vec![
+            ("iğne".into(), 2, 6), ("3,5".into(), 7, 10)
+        ]);
     }
 
     #[test]
@@ -940,6 +996,17 @@ mod tests {
 
             // Just demonstrate that both methods work (they may differ)
             // The point is validated is linguistically safer
+        }
+    }
+
+    #[test]
+    fn check_harmony_before_default_stripping() {
+        for invalid in ["evlar", "adamler", "kitapler", "kentlar", "masalerden"] {
+            assert_eq!(strip_suffixes(invalid), invalid);
+            assert_eq!(strip_suffixes_validated(invalid, false, 2, true), invalid);
+        }
+        for (word, root) in [("evler", "ev"), ("adamlar", "adam"), ("kitaplardan", "kitap")] {
+            assert_eq!(strip_suffixes(word), root);
         }
     }
 

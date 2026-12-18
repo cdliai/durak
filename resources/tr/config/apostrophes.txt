@@ -6,7 +6,7 @@
 #
 # Examples:
 #   - Ankara'da (straight apostrophe)
-#   - İstanbul'a (curly apostrophe)
+#   - İstanbul’a (curly apostrophe)
 
 '
-'
+’

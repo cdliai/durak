@@ -8,12 +8,8 @@ from functools import partial
 from typing import Any, Callable, Union
 
 from durak.cleaning import (
+    _PRESERVE_CASE_STEPS,
     clean_text,
-    collapse_whitespace,
-    remove_mentions_hashtags,
-    remove_repeated_chars,
-    remove_urls,
-    strip_html,
 )
 from durak.cleaning import (
     normalize_case as normalize_case_fn,
@@ -100,10 +96,10 @@ class Pipeline:
 
             if tokenize:
                 legacy_steps.append("tokenize")
-            if remove_stopwords:
-                legacy_steps.append("remove_stopwords")
             if attach_suffixes:
                 legacy_steps.append("attach_suffixes")
+            if remove_stopwords:
+                legacy_steps.append("remove_stopwords")
 
             steps = legacy_steps
 
@@ -152,6 +148,10 @@ class Pipeline:
         doc: Any = text
         for step_name, step in zip(self.step_names, self.steps):
             try:
+                if isinstance(doc, str) and (
+                    step is remove_stopwords_fn or step is attach_detached_suffixes
+                ):
+                    raise TypeError("Expected tokens. Add a tokenize step first.")
                 doc = step(doc)
             except Exception as e:
                 raise PipelineError(f"Pipeline step '{step_name}' failed: {e}") from e
@@ -240,15 +240,30 @@ def process_text(
     if not text:
         return []
 
-    if lowercase:
-        cleaned_result = clean_text(text)
-    else:
-        cleaned_result = collapse_whitespace(
-            remove_mentions_hashtags(
-                remove_repeated_chars(remove_urls(strip_html(normalize_unicode_fn(text))))
-            )
-        )
+    return _process_tokens(
+        text,
+        lowercase=lowercase,
+        rejoin_suffixes=rejoin_suffixes,
+        strip_punct=strip_punct,
+        remove_stopwords=remove_stopwords,
+    )
 
+
+def _process_tokens(
+    text: str,
+    *,
+    lowercase: bool = True,
+    rejoin_suffixes: bool = False,
+    strip_punct: bool = False,
+    remove_stopwords: bool = False,
+    keep_emoji: bool = True,
+) -> list[str]:
+    """Shared path for CLI commands and the legacy process_text API."""
+    cleaned_result = clean_text(
+        text,
+        steps=None if lowercase else _PRESERVE_CASE_STEPS,
+        emoji_mode="keep" if keep_emoji else "remove",
+    )
     if isinstance(cleaned_result, tuple):
         cleaned = cleaned_result[0]
     else:
@@ -256,11 +271,11 @@ def process_text(
 
     tokens = tokenize(cleaned)
 
-    if strip_punct:
-        tokens = [t for t in tokens if not re.fullmatch(PUNCT_TOKEN, t)]
-
     if rejoin_suffixes:
         tokens = attach_detached_suffixes(tokens)
+
+    if strip_punct:
+        tokens = [t for t in tokens if not re.fullmatch(PUNCT_TOKEN, t)]
 
     if remove_stopwords:
         tokens = remove_stopwords_fn(tokens)

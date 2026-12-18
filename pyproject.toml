@@ -5,13 +5,13 @@ build-backend = "maturin"
 [project]
 name = "durak-nlp"
 version = "0.4.1"
-description = "Durak: modular Turkish NLP preprocessing toolkit."
+description = "Turkish NLP in Python and Rust by CDLI. Tokenization, character offsets, normalization and lemmatization."
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Fatih Burak Karagöz", email = "dev@karagoz.io" }]
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["turkish nlp", "text processing", "preprocessing", "lemmatization", "tokenization"]
+keywords = ["turkish nlp", "text processing", "preprocessing", "lemmatization", "tokenization", "turkish", "rust", "cdli"]
 dependencies = ["click>=8.0.0"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -34,15 +34,16 @@ durak = "durak.cli:main"
 Homepage = "https://cdli.ai"
 Repository = "https://github.com/cdliai/durak"
 Issues = "https://github.com/cdliai/durak/issues"
-Documentation = "https://github.com/cdliai/durak#readme"
+Documentation = "https://github.com/cdliai/durak/wiki"
 Changelog = "https://github.com/cdliai/durak/blob/main/CHANGELOG.md"
 Organization = "https://cdli.ai"
 
 [project.optional-dependencies]
 dev = [
-    "black>=24.0.0",
+    "black>=26.10.1; python_version >= '3.10'",
     "ruff>=0.3.0",
-    "pytest>=8.0.0",
+    "pytest>=8.0.0; python_version < '3.10'",
+    "pytest>=9.0.3; python_version >= '3.10'",
     "pytest-cov>=4.0.0",
     "coverage[toml]>=7.0.0",
     "mypy>=1.0.0",

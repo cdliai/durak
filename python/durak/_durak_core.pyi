@@ -6,6 +6,7 @@ for Turkish text processing.
 
 from __future__ import annotations
 
+def get_apostrophes() -> str: ...
 def get_emoji_sentiment() -> str: ...
 def syllabify(word: str) -> list[str]: ...
 def syllabify_with_separator(word: str, separator: str) -> str: ...
@@ -269,6 +270,7 @@ __all__ = [
     "get_stopwords_social_media",
     "get_build_info",
     "get_resource_info",
+    "get_apostrophes",
     "get_emoji_sentiment",
     "syllabify",
     "syllabify_with_separator",
@@ -291,7 +293,7 @@ def get_build_info() -> dict[str, str]:
     """
     ...
 
-def get_resource_info() -> dict[str, dict[str, str]]:
+def get_resource_info() -> dict[str, dict[str, str | int]]:
     """Get embedded resource versions and checksums.
 
     Returns metadata for all linguistic resources embedded in the binary,

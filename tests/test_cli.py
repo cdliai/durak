@@ -213,3 +213,26 @@ def test_lemmatize_metrics_are_machine_readable(output_format):
         assert second == {"token": "evler", "lemma": "ev"}
         metrics = summary["metrics"]
     assert metrics["total_calls"] == 2
+
+
+@pytest.mark.parametrize(
+    "args,text,expected",
+    [
+        (["process", "--no-lowercase"], "İZMİR", "İZMİR"),
+        (["process", "-l"], "İZMİR", "izmir"),
+        (["normalize", "--no-turkish-i"], "IĞDIR", "iğdir"),
+        (["normalize"], "IĞDIR", "ığdır"),
+        (
+            ["tokenize", "--rejoin-suffixes", "--remove-stopwords"],
+            "Ankara ’ da",
+            "ankara'da",
+        ),
+    ],
+)
+def test_cli_text_flags(args, text, expected):
+    from click.testing import CliRunner
+    from durak.cli import cli
+
+    result = CliRunner().invoke(cli, [*args, "-"], input=text)
+    assert result.exit_code == 0, result.output
+    assert result.output.strip() == expected

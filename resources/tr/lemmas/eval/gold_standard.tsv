@@ -8,7 +8,7 @@
 # - Pronouns with case markers
 # - Edge cases (short words, vowel harmony, apostrophes)
 #
-# Total entries: 120+
+# Total entries: 150
 
 # ===== NOUNS - PLURAL =====
 evler	ev	dict
@@ -33,8 +33,8 @@ kitabı	kitap	test
 kitapları	kitap	test
 evleri	ev	test
 adamı	adam	dict
-anaı	ana	dict
-arabaı	araba	dict
+anayı	ana	manual
+arabayı	araba	manual
 beni	ben	test
 seni	sen	test
 onu	o	test
@@ -44,8 +44,8 @@ sizi	siz	test
 # ===== NOUNS - DATIVE (To/For) =====
 kitaba	kitap	test
 adama	adam	dict
-anaa	ana	dict
-arabaa	araba	dict
+anaya	ana	manual
+arabaya	araba	manual
 bana	ben	test
 sana	sen	test
 ona	o	test
@@ -63,7 +63,7 @@ anada	ana	dict
 arabada	araba	dict
 bende	ben	test
 ayda	ay	dict
-arkadaşda	arkadaş	dict
+arkadaşta	arkadaş	manual
 
 # ===== NOUNS - ABLATIVE (From) =====
 kitaptan	kitap	test
@@ -75,7 +75,7 @@ arabadan	araba	dict
 benden	ben	test
 senden	sen	test
 aydan	ay	dict
-arkadaşdan	arkadaş	dict
+arkadaştan	arkadaş	manual
 
 # ===== NOUNS - POSSESSIVE =====
 evim	ev	test
@@ -84,10 +84,10 @@ kitabım	kitap	manual
 kitabımız	kitap	manual
 adamım	adam	dict
 adamımız	adam	dict
-anaım	ana	dict
-anaımız	ana	dict
-arabaım	araba	dict
-arabaımız	araba	dict
+anam	ana	manual
+anamız	ana	manual
+arabam	araba	manual
+arabamız	araba	manual
 ayım	ay	dict
 ayımız	ay	dict
 arkadaşım	arkadaş	dict
@@ -97,8 +97,8 @@ arkadaşımız	arkadaş	dict
 kitabın	kitap	manual
 evin	ev	manual
 adamın	adam	dict
-anaın	ana	dict
-arabaın	araba	dict
+ananın	ana	manual
+arabanın	araba	manual
 ayın	ay	dict
 arkadaşın	arkadaş	dict
 
@@ -117,8 +117,8 @@ alıyorsun	al	dict
 alıyor	al	dict
 alıyoruz	al	dict
 alıyorlar	al	dict
-anlaiyor	anla	dict
-anlaiyorum	anla	dict
+anlıyor	anla	manual
+anlıyorum	anla	manual
 
 # ===== VERBS - PAST TENSE =====
 geldim	gel	test
@@ -126,23 +126,23 @@ geldin	gel	test
 geldi	gel	test
 geldik	gel	test
 gittim	git	test
-aldim	al	dict
-aldin	al	dict
-aldi	al	dict
-aldik	al	dict
+baktım	bak	manual
+baktın	bak	manual
+baktı	bak	manual
+baktık	bak	manual
 aldı	al	dict
 aldık	al	dict
 aldılar	al	dict
 aldım	al	dict
 aldın	al	dict
 aldınız	al	dict
-anladim	anla	dict
-anladin	anla	dict
-anladi	anla	dict
-anladik	anla	dict
-ağladim	ağla	dict
-ağladi	ağla	dict
-ağladik	ağla	dict
+anladım	anla	manual
+anladın	anla	manual
+anladı	anla	manual
+anladık	anla	manual
+ağladım	ağla	manual
+ağladı	ağla	manual
+ağladık	ağla	manual
 
 # ===== VERBS - FUTURE TENSE =====
 geleceğim	gel	test
@@ -154,16 +154,16 @@ alacaksın	al	dict
 alacaksınız	al	dict
 alacağım	al	dict
 alacağız	al	dict
-anlaecek	anla	dict
-anlaeceğim	anla	dict
-alecek	al	dict
-aleceğim	al	dict
+anlayacak	anla	manual
+anlayacağım	anla	manual
+düşünecek	düşün	manual
+düşüneceğim	düşün	manual
 
 # ===== VERBS - INFINITIVE =====
 almak	al	dict
-almek	al	dict
+yürümek	yürü	manual
 anlamak	anla	dict
-anlamek	anla	dict
+öğretmek	öğret	manual
 gelmek	gel	manual
 gitmek	git	manual
 yapmak	yap	manual
@@ -171,16 +171,16 @@ okumak	oku	manual
 yazmak	yaz	manual
 
 # ===== VERBS - SIMPLE PRESENT =====
-alir	al	dict
-alirim	al	dict
-anlair	anla	dict
-anlairim	anla	dict
-alar	al	dict
-alarım	al	dict
-anlaar	anla	dict
-anlaarım	anla	dict
-ağlaar	ağla	dict
-ağlaarım	ağla	dict
+alır	al	manual
+alırım	al	manual
+anlar	anla	manual
+anlarım	anla	manual
+bulur	bul	manual
+bulurum	bul	manual
+görür	gör	manual
+görürüm	gör	manual
+ağlar	ağla	manual
+ağlarım	ağla	manual
 
 # ===== EDGE CASES =====
 kiler	kiler	test

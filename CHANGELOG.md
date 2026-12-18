@@ -4,6 +4,12 @@ All notable changes to Durak will be documented here. This project adheres to [S
 
 ## [Unreleased]
 
+- Apply front/back vowel harmony to default suffix stripping and fix the Python benchmark baseline.
+- Correct the Turkish lookup dictionary and suffix ordering. Preserve known roots and add a regression set for unseen forms.
+- Match hyphenated words and curly apostrophes across Python and Rust tokenizers.
+- Honor case flags and stopword metadata overrides. Preserve apostrophes when joining tokens before filtering.
+- Reject raw text passed to token-only pipeline steps and share processing between CLI commands.
+
 - Add Turkish syllable splitting, counting and structure analysis (#50).
 - Cache lemmatization results per instance with configurable limits and separate LRU statistics (#96).
 - Add emoji sentiment tokens and structured records with an embedded dictionary (#107). Preserve CJK text during emoji removal and group joined emoji sequences.

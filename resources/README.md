@@ -17,7 +17,7 @@ resources/
     │   └── DETACHED_SUFFIXES.txt # Turkish detached suffixes (da, de, etc.)
     └── config/                  # Configuration data
         ├── apostrophes.txt      # Turkish apostrophe characters
-        └── lemma_suffixes.txt   # Turkish lemmatization suffixes
+        └── lemma_suffixes.txt   # Legacy examples only
 ```
 
 ## Resource Types
@@ -134,19 +134,17 @@ den
 
 3. (Optional) Embed in Rust for better performance.
 
-## Embedded vs File-Based Loading
+## Reading resources
 
-### Embedded (Production)
-- Resources compiled into binary at build time
-- Zero file I/O, 100-1000x faster loading
-- Used automatically when Rust extension is available
-- Files referenced in `src/lib.rs` with `include_str!`
+The Rust extension embeds the files it needs at build time. Python resource
+readers use checkout files when present and embedded copies in installed
+wheels. The [lemma dictionary](tr/lemmas/README.md) is compiled into Rust.
+Runtime stripping tables live in Rust. The example suffix list is retained
+for compatibility.
 
-### File-Based (Development/Fallback)
-- Resources loaded from disk at runtime
-- Allows testing changes without rebuilding
-- Automatic fallback if Rust extension unavailable
-- Used in pure Python mode
+For new resources, wire up the [embedded getter](../python/durak/_resources.py),
+regenerate the manifest with `python scripts/generate_resource_metadata.py`
+and rebuild the package. Verify both source and installed behavior.
 
 ## Best Practices
 
@@ -175,16 +173,6 @@ den
 - Document each value with inline comments
 - Keep format simple and parseable
 - Version-control friendly (line-based)
-
-## Performance Notes
-
-Resources embedded at compile time provide significant benefits:
-- **Loading time**: 100-1000x faster than file I/O
-- **Memory**: Single allocation, no repeated parsing
-- **Distribution**: No separate data files needed
-- **Security**: Resources verified at build time
-
-For development, file-based loading allows rapid iteration without rebuilds.
 
 ## Contributing Resources
 

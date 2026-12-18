@@ -4,7 +4,11 @@ Measures performance differences between pure Python implementations
 and Rust-accelerated functions.
 """
 
+import platform
 import time
+from pathlib import Path
+
+from durak.tokenizer import REGEX_TOKEN_PATTERN
 
 
 def benchmark(func, *args, iterations=10000):
@@ -25,7 +29,9 @@ def main():
 
     # Test text
     test_text = "İstanbul'da Merhaba Dünya! Bu bir TEST cümlesidir."
-    large_text = test_text * 100
+    large_text = " ".join([test_text] * 100)
+    print(f"Durak {durak.__version__}, Python {platform.python_version()}")
+    print(platform.platform())
 
     # 1. Normalization Benchmark
     print("\n1. Text Normalization")
@@ -42,6 +48,8 @@ def main():
         def rust_normalize(text):
             return _durak_core.fast_normalize(text)
 
+        if python_normalize(test_text) != rust_normalize(test_text):
+            raise ValueError("Normalization results differ")
         py_time = benchmark(python_normalize, test_text)
         rust_time = benchmark(rust_normalize, test_text)
 
@@ -58,7 +66,10 @@ def main():
 
     # Python version
     def python_tokenize(text):
-        return durak.tokenize_with_offsets(text)
+        return [
+            (match.group(), match.start(), match.end())
+            for match in REGEX_TOKEN_PATTERN.finditer(text)
+        ]
 
     # Rust version
     try:
@@ -67,6 +78,8 @@ def main():
         def rust_tokenize(text):
             return _durak_core.tokenize_with_offsets(text)
 
+        if python_tokenize(large_text) != rust_tokenize(large_text):
+            raise ValueError("Token or source span mismatch")
         py_time = benchmark(python_tokenize, large_text, iterations=1000)
         rust_time = benchmark(rust_tokenize, large_text, iterations=1000)
 
@@ -84,14 +97,25 @@ def main():
     try:
         from durak import _durak_core
 
-        # File-based loading
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "resources/tr/stopwords/base/turkish.txt"
+        )
+
+        # Include a real open/read/parse in every file iteration.
         def load_from_file():
-            return durak.load_stopword_resource("base/turkish")
+            return [
+                line.strip()
+                for line in path.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            ]
 
         # Embedded Rust loading
         def load_from_rust():
             return _durak_core.get_stopwords_base()
 
+        if load_from_file() != load_from_rust():
+            raise ValueError("Stopword lists differ. Rebuild the extension.")
         file_time = benchmark(load_from_file, iterations=100)
         rust_time = benchmark(load_from_rust, iterations=100)
 
@@ -181,13 +205,20 @@ def main():
     print(f"  Overhead:      {cached_time_unique / nocache_time_unique:.2f}x")
     print(f"  Cache hit rate: {hit_rate_unique:.1%}")
 
+    # Measure instrumentation outside the correctness suite. Clear the LRU
+    # at the start of every iteration for both variants.
+    instrumented = durak.Lemmatizer(collect_metrics=True)
+    metrics_time = benchmark(
+        lemmatize_corpus, instrumented, common_words, iterations=10
+    )
+    print(f"Metrics on/off time ratio: {metrics_time / cached_time:.2f}")
+
     # 5. Full Pipeline Benchmark
     print("\n5. Complete Processing Pipeline")
     print("-" * 70)
 
-    # Keep data types compatible across steps: normalize keeps string,
-    # tokenize returns list.
-    pipeline = durak.Pipeline(["clean", "normalize", "tokenize", "remove_stopwords"])
+    # Cleaning already includes normalization.
+    pipeline = durak.Pipeline(["clean", "tokenize", "remove_stopwords"])
 
     pipeline_time = benchmark(pipeline, large_text, iterations=100)
     print(f"Full pipeline: {pipeline_time:.4f} ms per call")

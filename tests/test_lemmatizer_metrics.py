@@ -256,30 +256,15 @@ def test_metrics_repr():
     assert "collect_metrics=True" in repr_str
 
 
-def test_metrics_no_overhead_when_disabled():
-    """Verify metrics=False has minimal overhead."""
-    try:
-        import time
+@pytest.mark.parametrize("cache_size", [0, 8])
+def test_disabled_metrics_never_read_timer(monkeypatch, cache_size):
+    """Check the disabled path deterministically, including cache hits and misses."""
 
-        from durak import _durak_core  # noqa: F401
-    except ImportError:
-        pytest.skip("Rust extension not installed")
+    def unexpected_timer():
+        pytest.fail("metrics disabled but a timer was started")
 
-    # Benchmark without metrics
-    lemmatizer_fast = Lemmatizer(strategy="hybrid", collect_metrics=False)
-    start = time.perf_counter()
-    for _ in range(1000):
-        lemmatizer_fast("kitaplar")
-    time_without = time.perf_counter() - start
-
-    # Benchmark with metrics
-    lemmatizer_slow = Lemmatizer(strategy="hybrid", collect_metrics=True)
-    start = time.perf_counter()
-    for _ in range(1000):
-        lemmatizer_slow("kitaplar")
-    time_with = time.perf_counter() - start
-
-    # Overhead should be reasonable (typically 10-50%, max 200%)
-    overhead = (time_with - time_without) / time_without
-    # Main point: metrics don't 10x slow things down
-    assert overhead < 2.0  # Less than 200% overhead (3x slower max)
+    monkeypatch.setattr("durak.lemmatizer.perf_counter", unexpected_timer)
+    lemma = Lemmatizer(collect_metrics=False, cache_size=cache_size)
+    for _ in range(2):
+        assert lemma("kitaplar") == "kitap"
+        assert lemma("telefonlarımda") == "telefon"

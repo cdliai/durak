@@ -166,3 +166,10 @@ def test_offsets_across_unicode_gaps():
         ("ığdır", 11, 16),
         ("!", 16, 17),
     ]
+
+
+def test_hyphens_and_apostrophes_match_raw_python_tokens():
+    raw = "e-posta kapı-kilit Ankara’da İzmir'in e-postayı"
+    spans = tokenize_with_offsets(raw)
+    assert durak.tokenize(raw) == raw.split() == [t for t, _, _ in spans]
+    assert all(raw[start:end] == tok for tok, start, end in spans)

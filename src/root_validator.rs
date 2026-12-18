@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 
 /// Turkish vowels (both lowercase and uppercase)
 const TURKISH_VOWELS: &[char] = &[
-    'a', 'e', 'ı', 'i', 'o', 'ö', 'u', 'ü', 'A', 'E', 'I', 'İ', 'O', 'Ö', 'U', 'Ü',
+    'a', 'e', 'ı', 'i', 'o', 'ö', 'u', 'ü', 'A', 'E', 'I', 'İ', 'O', 'Ö', 'U', 'Ü', 'â', 'î', 'û', 'Â', 'Î', 'Û',
 ];
 
 /// Turkish sonorant consonants (can end words naturally)
@@ -20,37 +20,13 @@ const VOICELESS_STOPS: &[char] = &['p', 'ç', 't', 'k', 'P', 'Ç', 'T', 'K'];
 /// Impossible Turkish consonant clusters at word end
 const INVALID_FINAL_CLUSTERS: &[&str] = &[
     "çk", "çp", "çt", "ğk", "ğp", "ğt", "kb", "kc", "kç", "kg", "kğ", "kj", "pb", "pc", "pç", "pg",
-    "pğ", "pj", "tb", "tc", "tç", "tg", "tğ", "tj", "nd", "nt", "nk", "ng",
+    "pğ", "pj", "tb", "tc", "tç", "tg", "tğ", "tj",
 ];
 
-/// Common Turkish bound stems - these look like valid roots but aren't free words
-const BOUND_STEMS: &[&str] = &[
-    "öğrenc", "öğret", "tanı", "yapı", "bili", "geli", "gidi", "kali", "veri", "alı", "olı",
-    "görü", "bilü",
-];
-
-/// Embedded valid roots from lemma dictionary
-static LEMMA_DICT_DATA: &str = include_str!("../resources/tr/lemmas/turkish_lemma_dict.txt");
-static VALID_ROOTS: OnceLock<HashSet<String>> = OnceLock::new();
-
-/// Get valid root words from lemma dictionary
-pub fn get_valid_roots() -> &'static HashSet<String> {
-    VALID_ROOTS.get_or_init(|| {
-        let mut roots = HashSet::new();
-
-        for line in LEMMA_DICT_DATA.lines() {
-            let line = line.trim();
-            if line.is_empty() || line.starts_with('#') {
-                continue;
-            }
-
-            if let Some((_, lemma)) = line.split_once('\t') {
-                roots.insert(lemma.trim().to_string());
-            }
-        }
-
-        roots
-    })
+/// Only dictionary values are roots. Inflected keys are not stopping points.
+pub fn get_valid_roots() -> &'static HashSet<&'static str> {
+    static ROOTS: OnceLock<HashSet<&'static str>> = OnceLock::new();
+    ROOTS.get_or_init(|| crate::get_lemma_dict().values().copied().collect())
 }
 
 /// Root validity checker for Turkish morphology
@@ -86,20 +62,17 @@ impl RootValidator {
             return false;
         }
 
-        // 2. Check if it's a known bound stem (never valid)
-        let candidate_lower = candidate.to_lowercase();
-        for bound_stem in BOUND_STEMS {
-            if candidate_lower == *bound_stem || candidate_lower.ends_with(bound_stem) {
-                return false;
-            }
+        if get_valid_roots().contains(candidate) {
+            return true;
         }
-
-        // 3. Strict mode: must be in known roots dictionary
         if self.strict {
-            return get_valid_roots().contains(candidate);
+            return false;
         }
 
-        // 4. Lenient mode: check linguistic constraints
+        // Exact bound stem only. A substring cannot invalidate a compound.
+        if candidate.to_lowercase() == "öğrenc" {
+            return false;
+        }
         self.check_phonotactics(candidate)
     }
 

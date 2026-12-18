@@ -168,3 +168,21 @@ class TestProcessTextDeprecated:
             warnings.simplefilter("ignore", DeprecationWarning)
             with pytest.raises(PipelineError, match="must be a string"):
                 process_text(12345)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("step", ["remove_stopwords", "attach_suffixes"])
+def test_token_steps_reject_raw_text(step):
+    with pytest.raises(PipelineError, match="tokenize"):
+        Pipeline([step])("Ankara")
+
+
+def test_keep_apostrophe_before_filtering():
+    with pytest.warns(DeprecationWarning):
+        assert process_text(
+            "Ankara ’ da!", rejoin_suffixes=True, strip_punct=True, lowercase=False
+        ) == ["Ankara'da"]
+
+
+def test_legacy_attach_before_stopwords():
+    pipe = Pipeline(tokenize=True, remove_stopwords=True, attach_suffixes=True)
+    assert pipe("Ankara ' da") == ["Ankara'da"]

@@ -1,6 +1,6 @@
 {
   "version": "0.4.1",
-  "build_date": "2026-12-18T10:45:42.380987Z",
+  "build_date": "2026-12-18T10:58:38.578846Z",
   "resources": {
     "stopwords_base": {
       "name": "Turkish Stopwords (Base)",
@@ -28,14 +28,22 @@
     },
     "apostrophes": {
       "name": "Turkish Apostrophe Rules",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "source": "Turkish orthography standards",
-      "checksum": "6166a0447c04ffdfad71f7882ef83a916e3debc51ab8639392603f50106dea05",
+      "checksum": "957299599230e8171de577c0338b62ddeea45ecb26d729d97b46b46c0150aa9b",
       "item_count": 2,
-      "last_updated": "2026-01-26"
+      "last_updated": "2026-12-18"
+    },
+    "lemma_dictionary": {
+      "name": "Turkish inflected forms and lemmas",
+      "version": "1.1.0",
+      "source": "Durak lemma dictionary (CC0)",
+      "checksum": "f074917e54537982a17414cde1a2974b401bf12dfe43b7978b45a2aa020c5b01",
+      "item_count": 1329,
+      "last_updated": "2026-12-18"
     },
     "lemma_suffixes": {
-      "name": "Turkish Lemmatization Suffixes",
+      "name": "Turkish suffix examples (legacy reference)",
       "version": "1.0.0",
       "source": "Turkish morphology rules",
       "checksum": "2e5aeb7f0aeb3608fdd00530bba8f7ad827bde91ee0044688e3d1d80936be8bc",

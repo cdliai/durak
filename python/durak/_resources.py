@@ -19,6 +19,7 @@ def _embedded_getters() -> dict[str, Callable[[], str]]:
     from durak import _durak_core as core
 
     return {
+        "tr/config/apostrophes.txt": core.get_apostrophes,
         "tr/emoji_sentiment.json": core.get_emoji_sentiment,
         "tr/stopwords/metadata.json": core.get_stopwords_metadata,
         "tr/stopwords/base/turkish.txt": lambda: "\n".join(core.get_stopwords_base()),
