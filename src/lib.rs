@@ -265,37 +265,32 @@ mod suffixes {
     ];
 }
 
-/// Tier 2: Heuristic Suffix Stripping
-/// Simple rule-based stripper for demonstration.
-/// In production, this would use a more complex state machine and vowel harmony checks.
+// Keep the original stable byte-length order. Root limits use character counts.
+fn sorted_suffixes(compounds: &[&'static str]) -> Vec<(&'static str, usize)> {
+    let mut entries: Vec<_> = compounds
+        .iter()
+        .chain(suffixes::NOMINAL_SUFFIXES)
+        .chain(suffixes::VERBAL_SUFFIXES)
+        .map(|&s| (s, s.chars().count()))
+        .filter(|&(_, len)| len > 1)
+        .collect();
+    entries.sort_by_key(|(s, _)| std::cmp::Reverse(s.len()));
+    entries.dedup();
+    entries
+}
+
+/// Tier 2: Heuristic suffix stripping
 #[pyfunction]
 fn strip_suffixes(word: &str) -> String {
-    let mut current = word.to_string();
-
-    // Use compound suffixes first (longest match)
-    let all_suffixes: Vec<&str> = suffixes::COMPOUND_SUFFIXES
-        .iter()
-        .chain(suffixes::NOMINAL_SUFFIXES.iter())
-        .chain(suffixes::VERBAL_SUFFIXES.iter())
-        .cloned()
-        .collect();
-
+    static ALL: OnceLock<Vec<(&str, usize)>> = OnceLock::new();
+    let sorted = ALL.get_or_init(|| sorted_suffixes(suffixes::COMPOUND_SUFFIXES));
+    let mut current = word;
     let mut changed = true;
     while changed {
         changed = false;
-        // Sort by length descending for greedy matching
-        let mut sorted: Vec<&&str> = all_suffixes.iter().collect();
-        sorted.sort_by(|a, b| b.len().cmp(&a.len()));
-
-        for suffix in sorted {
-            if suffix.chars().count() <= 1 {
-                continue;
-            }
-
-            let suffix_len = suffix.chars().count();
-            let current_len = current.chars().count();
-
-            if current.ends_with(suffix) {
+        let current_len = current.chars().count();
+        for &(suffix, suffix_len) in sorted {
+            if let Some(candidate) = current.strip_suffix(suffix) {
                 // Avoid stripping very short two-letter suffixes from short tokens:
                 // this prevents common over-stripping such as `kiler` -> `kil`.
                 if suffix_len <= 2 && current_len <= 5 {
@@ -308,18 +303,17 @@ fn strip_suffixes(word: &str) -> String {
                     continue;
                 }
 
-                let candidate = &current[..current.len() - suffix.len()];
                 if candidate.chars().count() <= 2 && !is_known_lemma(candidate) {
                     continue;
                 }
 
-                current = current[..current.len() - suffix.len()].to_string();
+                current = candidate;
                 changed = true;
                 break;
             }
         }
     }
-    current
+    current.to_owned()
 }
 
 /// Strip suffixes with root validity checking, vowel harmony, and morphotactic validation
@@ -376,17 +370,8 @@ fn strip_suffixes_validated(
     }
 
     // Phase 2: Strip individual suffixes with validation
-    // Combine nominal and verbal suffixes, sorted by length (longest first)
-    let mut all_single_suffixes: Vec<&str> = suffixes::NOMINAL_SUFFIXES
-        .iter()
-        .chain(suffixes::VERBAL_SUFFIXES.iter())
-        .cloned()
-        .collect();
-    all_single_suffixes.sort_by(|a, b| b.len().cmp(&a.len()));
-    all_single_suffixes.dedup();
-
-    // Get dictionary reference for checking known words
-    // We check if candidates are known lemmas (root forms)
+    static SINGLE: OnceLock<Vec<(&str, usize)>> = OnceLock::new();
+    let singles = SINGLE.get_or_init(|| sorted_suffixes(&[]));
 
     let mut changed = true;
     let mut iterations = 0;
@@ -401,14 +386,8 @@ fn strip_suffixes_validated(
             break;
         }
 
-        for suffix in &all_single_suffixes {
-            if suffix.chars().count() <= 1 {
-                continue;
-            }
-
-            let suffix_len = suffix.chars().count();
-            let current_len = current.chars().count();
-
+        let current_len = current.chars().count();
+        for &(suffix, suffix_len) in singles {
             if current.ends_with(suffix) {
                 // Match the behavior of the non-validated stripper for short suffixes:
                 // keep conservative stripping for very short words.
@@ -433,14 +412,14 @@ fn strip_suffixes_validated(
                 }
 
                 // Build hypothetical suffix sequence for morphotactic validation
-                let mut test_sequence = vec![*suffix];
+                let mut test_sequence = vec![suffix];
                 test_sequence.extend(stripped_suffixes.iter().rev());
                 test_sequence.reverse();
 
                 // Validate all conditions
                 let is_valid_root = validator.is_valid_root(candidate);
                 let has_harmony = !check_harmony || {
-                    if suffixes::FIXED_MORPHEMES.contains(suffix) {
+                    if suffixes::FIXED_MORPHEMES.contains(&suffix) {
                         true
                     } else {
                         vowel_harmony::check_vowel_harmony(candidate, suffix)
@@ -654,6 +633,27 @@ fn _durak_core(_py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_suffix_tables_preserve_priority() {
+        for compounds in [suffixes::COMPOUND_SUFFIXES, &[][..]] {
+            let mut expected: Vec<_> = compounds
+                .iter()
+                .chain(suffixes::NOMINAL_SUFFIXES)
+                .chain(suffixes::VERBAL_SUFFIXES)
+                .copied()
+                .filter(|s| s.chars().count() > 1)
+                .collect();
+            expected.sort_by(|a, b| b.len().cmp(&a.len()));
+            expected.dedup();
+
+            let actual = sorted_suffixes(compounds);
+            assert_eq!(actual.len(), expected.len());
+            for (entry, suffix) in actual.into_iter().zip(expected) {
+                assert_eq!(entry, (suffix, suffix.chars().count()));
+            }
+        }
+    }
 
     #[test]
     fn test_token_regex_keeps_circumflex_vowels() {

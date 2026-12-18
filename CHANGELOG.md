@@ -5,6 +5,7 @@ All notable changes to Durak will be documented here. This project adheres to [S
 ## [Unreleased]
 
 - Count character offsets incrementally in both Rust tokenizers to avoid repeated scans of long inputs.
+- Cache sorted Turkish suffix tables and character lengths to reduce repeated allocations and sorting during lemmatization.
 
 ## [0.4.0] - 2026-12-15
 
