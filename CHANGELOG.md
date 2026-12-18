@@ -2,6 +2,12 @@
 
 All notable changes to Durak will be documented here. This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-18
+
+- Count character offsets incrementally in both Rust tokenizers to avoid repeated scans of long inputs.
+- Cache sorted Turkish suffix tables and character lengths to reduce repeated allocations and sorting during lemmatization.
+- Update PyO3 to 0.30.1, regex to 1.13.2 and serde_json to 1.0.154. Building from source requires Rust 1.85 or later. Wheels retain the CPython 3.9 stable ABI.
+
 ## [0.4.0] - 2026-12-15
 
 - Fixed invalid JSON from `durak lemmatize --metrics --format json`.
@@ -178,7 +184,8 @@ stopwords = _durak_core.get_stopwords_base()  # Fast!
 - Introduced regex-based tokenizer, sentence splitting, and corpus validator integration.
 - Provided development tooling (pytest, ruff, mypy configs) and packaging metadata for TestPyPI/PyPI releases.
 
-[Unreleased]: https://github.com/cdliai/durak/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/cdliai/durak/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/cdliai/durak/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/cdliai/durak/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/cdliai/durak/compare/v0.2.4...v0.3.0
 [0.2.4]: https://github.com/cdliai/durak/compare/v0.2.3...v0.2.4

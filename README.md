@@ -42,7 +42,7 @@ See [ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed design documentation.
 pip install durak-nlp
 ```
 
-The PyPI release has its own versioned documentation on the [package page](https://pypi.org/project/durak-nlp/). To use the Rust API described below with this checkout, follow [Building from Source](#building-from-source).
+Prebuilt wheels include the Rust extension for standard CPython 3.9+ on Linux (x86_64 and ARM64), macOS (Intel and Apple silicon) and Windows (x86_64). [Building from source](#building-from-source) requires Rust 1.85 or later.
 
 ### Minimal Pipeline
 

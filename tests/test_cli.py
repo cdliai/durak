@@ -116,7 +116,10 @@ def test_cli_version_command():
         encoding="utf-8",
     )
     assert result.returncode == 0
-    assert "0.4.0" in result.stdout or "Durak" in result.stdout
+    from durak import __version__, get_build_info
+
+    assert f"Durak v{__version__} " in result.stdout
+    assert get_build_info()["durak_version"] == __version__
 
 
 def test_cli_normalize_command():
