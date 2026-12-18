@@ -89,6 +89,10 @@ Syllables describe spelling. Emoji labels come from a fixed dictionary and canno
 
 ## Değerlendirme ve katkı / Evaluation and contributions
 
+Bir hata düzeltmesi, test veya belgeyle katkıda bulunabilirsiniz. PR’ınız birleştirildiğinde GitHub profiliniz ve PR bağlantınız [CDLI katkı verenler listesine](https://cdli.ai/acik-kaynak#katki-verenler) otomatik olarak eklenir. Liste altı saatte bir yenilenir.
+
+Contribute a fix, a test or a documentation change. Once your PR is merged, your GitHub profile and pull request appear in the [CDLI contributor directory](https://cdli.ai/en/open-source#contributors). The directory refreshes every six hours.
+
 [API rehberinde](https://github.com/cdliai/durak/blob/main/docs/overview.md) kullanım alanlarını, [araştırma örneğinde](https://github.com/cdliai/durak/wiki/Research-Alignment) ölçüm yöntemini ve sınırlarını inceleyebilirsiniz. Hata bildirirken kısa bir girdi, beklediğiniz sonuç ve `durak version` çıktısını ekleyin.
 
 - [API guide](https://github.com/cdliai/durak/blob/main/docs/overview.md) and [architecture](https://github.com/cdliai/durak/blob/main/docs/ARCHITECTURE.md) explain the processing paths and their limits.
