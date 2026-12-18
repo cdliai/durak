@@ -10,6 +10,7 @@ import pytest
 from durak import _resources
 
 EMBEDDED = [
+    "tr/emoji_sentiment.json",
     "tr/stopwords/metadata.json",
     "tr/stopwords/base/turkish.txt",
     "tr/stopwords/domains/social_media.txt",

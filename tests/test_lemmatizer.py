@@ -325,3 +325,194 @@ def test_lemmatizer_repr_without_validation():
 
     repr_str = repr(lemmatizer)
     assert repr_str == "Lemmatizer(strategy='lookup')"
+
+
+def test_lru_cache_enabled():
+    """Test LRU cache is enabled by default"""
+    try:
+        from durak import _durak_core  # noqa: F401
+    except ImportError:
+        pytest.skip("Rust extension not installed")
+
+    lemmatizer = Lemmatizer()  # default cache_size=10_000
+
+    # First call - cache miss
+    lemmatizer("kitaplar")
+    info = lemmatizer.get_cache_info()
+    assert info.misses == 1
+    assert info.hits == 0
+
+    # Second call - cache hit
+    lemmatizer("kitaplar")
+    info = lemmatizer.get_cache_info()
+    assert info.misses == 1
+    assert info.hits == 1
+
+    # Different word - cache miss
+    lemmatizer("evler")
+    info = lemmatizer.get_cache_info()
+    assert info.misses == 2
+    assert info.hits == 1
+
+
+def test_lru_cache_disabled():
+    """Test LRU cache can be disabled"""
+    try:
+        from durak import _durak_core  # noqa: F401
+    except ImportError:
+        pytest.skip("Rust extension not installed")
+
+    lemmatizer = Lemmatizer(cache_size=0)
+
+    # Cache info should be None when disabled
+    assert lemmatizer.get_cache_info() is None
+
+    # Lemmatization should still work
+    assert lemmatizer("kitaplar") == "kitap"
+    assert lemmatizer("kitaplar") == "kitap"
+
+
+def test_lru_cache_clear():
+    """Test LRU cache can be cleared"""
+    try:
+        from durak import _durak_core  # noqa: F401
+    except ImportError:
+        pytest.skip("Rust extension not installed")
+
+    lemmatizer = Lemmatizer(cache_size=100)
+
+    # Build cache
+    lemmatizer("kitaplar")
+    lemmatizer("kitaplar")
+    info = lemmatizer.get_cache_info()
+    assert info.hits == 1
+
+    # Clear cache
+    lemmatizer.clear_cache()
+    info = lemmatizer.get_cache_info()
+    assert info.hits == 0
+    assert info.misses == 0
+
+    # Next call should be cache miss
+    lemmatizer("kitaplar")
+    info = lemmatizer.get_cache_info()
+    assert info.misses == 1
+    assert info.hits == 0
+
+
+def test_lru_cache_size_limit():
+    """Test LRU cache respects maxsize"""
+    try:
+        from durak import _durak_core  # noqa: F401
+    except ImportError:
+        pytest.skip("Rust extension not installed")
+
+    lemmatizer = Lemmatizer(cache_size=2)
+
+    # Fill cache
+    lemmatizer("kitaplar")  # miss
+    lemmatizer("evler")  # miss
+
+    # Both in cache
+    lemmatizer("kitaplar")  # hit
+    lemmatizer("evler")  # hit
+
+    info = lemmatizer.get_cache_info()
+    assert info.currsize == 2
+    assert info.maxsize == 2
+    assert info.hits == 2
+
+    # Add third word - should evict oldest
+    lemmatizer("arabalar")  # miss
+
+    info = lemmatizer.get_cache_info()
+    assert info.currsize == 2  # Still 2 (evicted one)
+    assert info.misses == 3
+
+
+def test_lru_cache_with_metrics():
+    cached = Lemmatizer(collect_metrics=True, cache_size=100)
+    plain = Lemmatizer(collect_metrics=True, cache_size=0)
+    for word in ["kitaplar", "xyzabc"] * 5:
+        assert cached(word) == plain(word)
+    metrics = cached.get_metrics()
+    assert metrics.total_calls == 10
+    assert metrics.lookup_hits == metrics.lookup_misses == metrics.heuristic_calls == 5
+    assert cached.get_cache_info().hits == 8
+    assert cached.get_cache_info().misses == 2
+    cached.reset_metrics()
+    assert cached.get_metrics().total_calls == 0
+    cached("kitaplar")
+    assert cached.get_metrics().lookup_time == 0
+    assert cached.get_cache_info().hits == 9
+    cached.clear_cache()
+    cached("kitaplar")
+    assert cached.get_metrics().lookup_time > 0
+    assert cached.get_metrics().total_calls == 2
+
+
+def test_cache_keys_include_all_settings():
+    lemma = Lemmatizer(strategy="lookup")
+    word = "kitaplarımızdan"
+    assert lemma(word) == word
+    lemma.strategy = "heuristic"
+    assert lemma(word) == "kitap"
+    for key, value in [
+        ("validate_roots", True),
+        ("strict_validation", True),
+        ("min_root_length", 9),
+    ]:
+        setattr(lemma, key, value)
+        lemma(word)
+    assert lemma.get_cache_info().misses == 5
+    assert Lemmatizer().get_cache_info().currsize == 0
+
+
+@pytest.mark.parametrize("size", [-1, 1.5, True, None])
+def test_cache_rejects_invalid_size(size):
+    from durak import ConfigurationError
+
+    with pytest.raises(ConfigurationError, match="cache_size"):
+        Lemmatizer(cache_size=size)
+
+
+def test_pickle_excludes_cached_inputs():
+    import pickle
+
+    lemma = Lemmatizer(cache_size=3)
+    lemma("sensitive-text")
+    serialized = pickle.dumps(lemma)
+    assert b"sensitive-text" not in serialized
+    restored = pickle.loads(serialized)
+    assert restored.get_cache_info().currsize == 0
+    assert restored("kitaplar") == "kitap"
+
+
+def test_lru_cache_empty_string():
+    """Test LRU cache handles empty strings correctly"""
+    try:
+        from durak import _durak_core  # noqa: F401
+    except ImportError:
+        pytest.skip("Rust extension not installed")
+
+    lemmatizer = Lemmatizer(cache_size=100)
+
+    # Empty string should return immediately (bypass cache)
+    assert lemmatizer("") == ""
+
+    # Should not count in cache stats
+    info = lemmatizer.get_cache_info()
+    assert info.misses == 0
+    assert info.hits == 0
+
+
+def test_lru_cache_repr():
+    """Test __repr__ shows cache_size when non-default"""
+    lemmatizer_default = Lemmatizer()
+    assert "cache_size" not in repr(lemmatizer_default)
+
+    lemmatizer_custom = Lemmatizer(cache_size=1000)
+    assert "cache_size=1000" in repr(lemmatizer_custom)
+
+    lemmatizer_disabled = Lemmatizer(cache_size=0)
+    assert "cache_size=0" in repr(lemmatizer_disabled)

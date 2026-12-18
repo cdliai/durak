@@ -1,5 +1,6 @@
 mod morphotactics;
 mod root_validator;
+mod syllabification;
 mod vowel_harmony;
 
 use pyo3::prelude::*;
@@ -457,6 +458,12 @@ fn strip_suffixes_validated(
     }
 }
 
+/// Load the same sentiment data in wheels and source installs.
+#[pyfunction]
+fn get_emoji_sentiment() -> &'static str {
+    include_str!("../resources/tr/emoji_sentiment.json")
+}
+
 /// Get embedded detached suffixes list
 /// Returns suffixes compiled into the binary from resources/tr/labels/DETACHED_SUFFIXES.txt
 #[pyfunction]
@@ -613,7 +620,12 @@ fn _durak_core(_py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
     // Vowel harmony checker
     m.add_function(wrap_pyfunction!(check_vowel_harmony_py, m)?)?;
 
+    m.add_function(wrap_pyfunction!(syllabification::syllabify, m)?)?;
+    m.add_function(wrap_pyfunction!(syllabification::syllabify_with_separator, m)?)?;
+    m.add_function(wrap_pyfunction!(syllabification::syllable_count, m)?)?;
+
     // Embedded resource accessors
+    m.add_function(wrap_pyfunction!(get_emoji_sentiment, m)?)?;
     m.add_function(wrap_pyfunction!(get_detached_suffixes, m)?)?;
     m.add_function(wrap_pyfunction!(get_stopwords_base, m)?)?;
     m.add_function(wrap_pyfunction!(get_stopwords_metadata, m)?)?;

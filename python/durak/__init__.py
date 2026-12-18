@@ -4,7 +4,17 @@ from __future__ import annotations
 
 from importlib import metadata
 
-from .cleaning import clean_text, collapse_whitespace, normalize_case, normalize_unicode
+from .cleaning import (
+    EmojiSentiment,
+    clean_text,
+    collapse_whitespace,
+    extract_emoji_sentiment,
+    extract_emojis,
+    map_emoji_sentiment,
+    normalize_case,
+    normalize_unicode,
+    remove_emojis,
+)
 from .exceptions import (
     ConfigurationError,
     DurakError,
@@ -43,6 +53,7 @@ from .suffixes import (
     DEFAULT_DETACHED_SUFFIXES,
     attach_detached_suffixes,
 )
+from .syllabification import Syllabifier, SyllableInfo, count_syllables, syllabify
 from .tokenizer import (
     Tokenizer,
     normalize_tokens,
@@ -65,6 +76,8 @@ __all__ = [
     "Pipeline",
     "StopwordManager",
     "StopwordSnapshot",
+    "Syllabifier",
+    "SyllableInfo",
     "Tokenizer",
     # Exceptions
     "ConfigurationError",
@@ -80,6 +93,13 @@ __all__ = [
     # Functions
     "attach_detached_suffixes",
     "clean_text",
+    "EmojiSentiment",
+    "extract_emoji_sentiment",
+    "extract_emojis",
+    "map_emoji_sentiment",
+    "remove_emojis",
+    "count_syllables",
+    "syllabify",
     "collapse_whitespace",
     "get_bibtex_citation",
     "get_build_info",

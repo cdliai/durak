@@ -6,6 +6,11 @@ for Turkish text processing.
 
 from __future__ import annotations
 
+def get_emoji_sentiment() -> str: ...
+def syllabify(word: str) -> list[str]: ...
+def syllabify_with_separator(word: str, separator: str) -> str: ...
+def syllable_count(word: str) -> int: ...
+
 def fast_normalize(
     text: str,
     lowercase: bool = True,
@@ -264,8 +269,10 @@ __all__ = [
     "get_stopwords_social_media",
     "get_build_info",
     "get_resource_info",
-    "get_build_info",
-    "get_resource_info",
+    "get_emoji_sentiment",
+    "syllabify",
+    "syllabify_with_separator",
+    "syllable_count",
 ]
 
 def get_build_info() -> dict[str, str]:

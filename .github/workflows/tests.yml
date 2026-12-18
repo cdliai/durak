@@ -83,4 +83,12 @@ jobs:
           python -m venv /tmp/clean
           /tmp/clean/bin/pip install dist/*.tar.gz
           cd /tmp
-          /tmp/clean/bin/python -c "import durak; print(durak.__version__, durak.tokenize('Kitapları okudum.'))"
+          /tmp/clean/bin/python - <<'PY'
+          import durak
+          print(durak.__version__, durak.tokenize("Kitapları okudum."))
+          assert durak.syllabify("Türkçe") == ["Türk", "çe"]
+          assert durak.map_emoji_sentiment("😊🔥") == "[HAPPY] [HOT]"
+          lemma = durak.Lemmatizer(cache_size=2)
+          assert lemma("kitaplar") == lemma("kitaplar") == "kitap"
+          assert lemma.get_cache_info().hits == 1
+          PY

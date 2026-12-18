@@ -1,6 +1,6 @@
 {
-  "version": "0.4.0",
-  "build_date": "2026-01-26T08:30:51.849239Z",
+  "version": "0.4.1",
+  "build_date": "2026-12-18T10:45:42.380987Z",
   "resources": {
     "stopwords_base": {
       "name": "Turkish Stopwords (Base)",
@@ -41,6 +41,14 @@
       "checksum": "2e5aeb7f0aeb3608fdd00530bba8f7ad827bde91ee0044688e3d1d80936be8bc",
       "item_count": 30,
       "last_updated": "2026-01-26"
+    },
+    "emoji_sentiment": {
+      "name": "Emoji sentiment labels",
+      "version": "1.0.0",
+      "source": "Durak community contribution #107",
+      "checksum": "392f36cd016e74ca966147b5644137498363c436315195d401111dae16663c03",
+      "item_count": 112,
+      "last_updated": "2026-12-18"
     }
   }
 }
