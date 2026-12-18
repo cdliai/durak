@@ -61,11 +61,27 @@ jobs:
       - name: Run property-based tests with statistics
         run: pytest tests/test_properties.py --hypothesis-show-statistics -v
 
-      - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+      - name: Save coverage report
         if: matrix.python-version == '3.11'
+        uses: actions/upload-artifact@v4
         with:
-          file: ./coverage.xml
+          name: python-coverage
+          path: coverage.xml
+          if-no-files-found: error
+
+      - name: Check Codecov configuration
+        if: matrix.python-version == '3.11'
+        id: codecov
+        env:
+          HAS_TOKEN: ${{ secrets.CODECOV_TOKEN != '' }}
+        run: echo "enabled=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
+
+      - name: Upload coverage to Codecov
+        if: steps.codecov.outputs.enabled == 'true'
+        uses: codecov/codecov-action@v7
+        with:
+          files: ./coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
 
   sdist-install:
