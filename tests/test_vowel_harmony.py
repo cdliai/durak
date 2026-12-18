@@ -201,3 +201,10 @@ class TestRealWorldHarmony:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+@pytest.mark.parametrize("word", ["evlar", "adamler", "kitapler", "kentlar"])
+def test_default_hybrid_keeps_disharmonic_plurals(word):
+    from durak import Lemmatizer
+
+    assert Lemmatizer()(word) == word

@@ -4,6 +4,7 @@ All notable changes to Durak will be documented here. This project adheres to [S
 
 ## [Unreleased]
 
+- Apply front/back vowel harmony to default suffix stripping and fix the Python benchmark baseline.
 - Correct the Turkish lookup dictionary and suffix ordering. Preserve known roots and add a regression set for unseen forms.
 - Match hyphenated words and curly apostrophes across Python and Rust tokenizers.
 - Honor case flags and stopword metadata overrides. Preserve apostrophes when joining tokens before filtering.

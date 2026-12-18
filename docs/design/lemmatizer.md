@@ -32,9 +32,9 @@ A rebuild is required after editing the dictionary. Review new forms for suffix 
 
 ## Suffix rules and validation
 
-The heuristic path reuses ordered suffix tables and checks root length in characters. Short or ambiguous words may stay unchanged. A plural normally completes a nominal analysis. Possible tense markers can allow a verbal reading. See the [sequence rules](morphotactics.md).
+The heuristic path reuses ordered suffix tables, checks root length in characters and filters suffixes by front/back vowel harmony. It leaves mismatches such as `evlar` intact. Rounding and exceptions in loanwords require separate handling. Short or ambiguous words may stay unchanged. A plural normally completes a nominal analysis. Possible tense markers can allow a verbal reading. See the [sequence rules](morphotactics.md).
 
-- `validate_roots=True` adds a minimum length, candidate checks, vowel harmony and ordering constraints. The default is `False`.
+- `validate_roots=True` adds a minimum length, candidate checks and ordering constraints. The default is `False`.
 - `min_root_length` defaults to two. It applies to candidate stripping. A direct dictionary lookup can bypass it.
 - `strict_validation=True` with validation enabled lets the Rust validator consult the dictionary first and restrict candidate roots to known lemmas. Unseen intermediate forms can prevent an otherwise plausible analysis. This option also affects the heuristic strategy.
 

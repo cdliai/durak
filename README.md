@@ -53,7 +53,7 @@ lemma = Lemmatizer(strategy="lookup")
 assert lemma("kitaplar") == "kitap"
 ```
 
-`lookup` leaves unlisted forms unchanged. The default `hybrid` strategy also tries suffix rules. Set `validate_roots=True` for extra root, harmony and suffix-order checks. These operations choose a single reading and may miss context-dependent meanings.
+`lookup` leaves unlisted forms unchanged. The default `hybrid` strategy also tries suffix rules. Set `validate_roots=True` for extra root and suffix-order checks. On main, the default heuristic also checks front/back vowel harmony. These operations choose a single reading and may miss context-dependent meanings.
 
 Use `attach_detached_suffixes(tokens, allow_without_apostrophe=False)` when a suffix must have an explicit apostrophe. Attach before filtering stopwords so that a separated `da` survives. The [suffix guide](https://github.com/cdliai/durak/blob/main/docs/design/suffixes.md) covers custom lists and defaults.
 

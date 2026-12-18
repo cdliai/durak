@@ -38,11 +38,14 @@ impl VowelClass {
 /// Get the vowel class of a character
 /// Returns None if the character is not a Turkish vowel
 pub fn get_vowel_class(c: char) -> Option<VowelClass> {
+    if c == 'I' {
+        return Some(VowelClass::BackUnrounded);
+    }
     match c.to_lowercase().next()? {
-        'e' | 'i' => Some(VowelClass::FrontUnrounded),
+        'e' | 'i' | 'î' => Some(VowelClass::FrontUnrounded),
         'ö' | 'ü' => Some(VowelClass::FrontRounded),
-        'a' | 'ı' => Some(VowelClass::BackUnrounded),
-        'o' | 'u' => Some(VowelClass::BackRounded),
+        'a' | 'ı' | 'â' => Some(VowelClass::BackUnrounded),
+        'o' | 'u' | 'û' => Some(VowelClass::BackRounded),
         _ => None,
     }
 }
@@ -53,7 +56,7 @@ pub fn get_last_vowel_class(word: &str) -> Option<VowelClass> {
 }
 
 fn is_present_continuous_suffix(suffix: &str) -> bool {
-    const PRESENT_CONTINUOUS_PREFIXES: [&str; 4] = ["iyor", "ıyor", "uyor", "üyor"];
+    const PRESENT_CONTINUOUS_PREFIXES: [&str; 5] = ["iyor", "ıyor", "uyor", "üyor", "yor"];
 
     for prefix in &PRESENT_CONTINUOUS_PREFIXES {
         if suffix.starts_with(prefix) {
@@ -107,26 +110,13 @@ pub fn check_harmony(root_vowel: VowelClass, suffix_vowel: VowelClass) -> bool {
 /// * `false` if harmony is violated
 /// * `false` if root has no vowels (cannot determine harmony)
 pub fn check_vowel_harmony(root: &str, suffix: &str) -> bool {
-    if is_present_continuous_suffix(suffix) {
-        return !suffix.is_empty();
-    }
-
-    // Get the last vowel in the root
-    let root_vowel = match get_last_vowel_class(root) {
-        Some(v) => v,
-        None => return false, // No vowels in root = cannot validate
+    let Some(root_vowel) = get_last_vowel_class(root) else {
+        return false;
     };
-
-    // Check all vowels in the suffix
-    let suffix_vowels: Vec<VowelClass> = suffix.chars().filter_map(get_vowel_class).collect();
-
-    // Empty suffix or suffix with no vowels = always valid
-    if suffix_vowels.is_empty() {
-        return true;
-    }
-
-    // All suffix vowels must harmonize with the root vowel
-    suffix_vowels.iter().all(|&v| check_harmony(root_vowel, v))
+    // The progressive has invariant -yor. Other endings use front/back
+    // harmony. Rounding is deliberately outside this coarse filter.
+    is_present_continuous_suffix(suffix)
+        || suffix.chars().filter_map(get_vowel_class).all(|v| check_harmony(root_vowel, v))
 }
 
 #[cfg(test)]

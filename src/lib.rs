@@ -275,6 +275,11 @@ fn morphotactic_classifier() -> &'static morphotactics::MorphotacticClassifier {
     INSTANCE.get_or_init(morphotactics::MorphotacticClassifier::new)
 }
 
+fn harmonic_ending(candidate: &str, suffix: &str) -> bool {
+    suffixes::FIXED_MORPHEMES.contains(&suffix)
+        || vowel_harmony::check_vowel_harmony(candidate, suffix)
+}
+
 /// Tier 2: Heuristic suffix stripping
 #[pyfunction]
 fn strip_suffixes(word: &str) -> String {
@@ -305,6 +310,11 @@ fn strip_suffixes(word: &str) -> String {
                     continue;
                 }
 
+                // Do not reinterpret a rejected plural as a shorter verbal
+                // ending (e.g. kitap-ler as kitapl-er).
+                if !harmonic_ending(candidate, suffix) {
+                    return current.to_owned();
+                }
                 if stop_after_plural(candidate, suffix) {
                     return candidate.to_owned();
                 }
@@ -359,9 +369,12 @@ fn strip_suffixes_validated(
             let candidate = &current[..current.len() - suffix.len()];
             let is_valid_root = validator.is_valid_root(candidate);
             let has_harmony =
-                !check_harmony || vowel_harmony::check_vowel_harmony(candidate, suffix);
+                !check_harmony || harmonic_ending(candidate, suffix);
             let valid_morphotactics = morphotactics.validate_sequence(&[suffix]);
 
+            if is_valid_root && !has_harmony {
+                return current;
+            }
             if is_valid_root && has_harmony && valid_morphotactics && !candidate.is_empty() {
                 if stop_after_plural(candidate, suffix) {
                     return candidate.to_owned();
@@ -420,13 +433,10 @@ fn strip_suffixes_validated(
 
                 // Validate all conditions
                 let is_valid_root = validator.is_valid_root(candidate);
-                let has_harmony = !check_harmony || {
-                    if suffixes::FIXED_MORPHEMES.contains(&suffix) {
-                        true
-                    } else {
-                        vowel_harmony::check_vowel_harmony(candidate, suffix)
-                    }
-                };
+                let has_harmony = !check_harmony || harmonic_ending(candidate, suffix);
+                if !has_harmony && matches!(suffix, "lar" | "ler") {
+                    return current;
+                }
                 let valid_morphotactics = morphotactics.validate_sequence(&test_sequence);
 
                 // Only strip if ALL conditions are met
@@ -986,6 +996,17 @@ mod tests {
 
             // Just demonstrate that both methods work (they may differ)
             // The point is validated is linguistically safer
+        }
+    }
+
+    #[test]
+    fn check_harmony_before_default_stripping() {
+        for invalid in ["evlar", "adamler", "kitapler", "kentlar", "masalerden"] {
+            assert_eq!(strip_suffixes(invalid), invalid);
+            assert_eq!(strip_suffixes_validated(invalid, false, 2, true), invalid);
+        }
+        for (word, root) in [("evler", "ev"), ("adamlar", "adam"), ("kitaplardan", "kitap")] {
+            assert_eq!(strip_suffixes(word), root);
         }
     }
 
