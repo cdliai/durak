@@ -25,7 +25,7 @@ from durak import (
 try:
     from durak import __version__
 except ImportError:
-    __version__ = "0.4.0"
+    __version__ = "0.4.1"
 
 
 @click.group()

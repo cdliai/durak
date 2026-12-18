@@ -560,7 +560,7 @@ fn get_build_info() -> HashMap<String, String> {
     }
     
     // Rust version - use option_env! with fallback for robustness
-    let rust_version = option_env!("CARGO_PKG_RUST_VERSION").unwrap_or("1.70");
+    let rust_version = env!("CARGO_PKG_RUST_VERSION");
     info.insert("rust_version".to_string(), rust_version.to_string());
     
     info
