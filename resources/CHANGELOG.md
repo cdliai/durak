@@ -15,6 +15,11 @@ Each entry includes:
 
 ---
 
+## Emoji sentiment 1.0.0 - 2026-12-18
+
+Added 112 emoji labels, polarities and intensity scores from contribution #107.
+The sentiment modes use these values as context-independent heuristics.
+
 ## [1.0.0] - 2026-01-26
 
 ### Initial Release

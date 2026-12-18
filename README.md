@@ -113,12 +113,67 @@ suffixes = _durak_core.get_detached_suffixes()
 ## Features
 
 - **Unicode-aware cleaning**: Turkish-specific normalization (İ/ı, I/i handling)
+- **Emoji sentiment mapping**: Social media NLP with emoji-to-sentiment token conversion
 - **Configurable stopword management**: Keep-lists, custom additions, domain-specific sets
 - **Regex-based tokenizer**: Preserves Turkish morphology (clitics, suffixes, apostrophes)
 - **Offset tracking**: Character-accurate positions for NER and span tasks
 - **Embedded resources**: Zero file I/O, compiled directly into binary
 - **Type-safe**: Complete `.pyi` stubs for IDE support and static analysis
 - **Tiered lemmatization**: Dictionary lookup + heuristic fallback with performance metrics
+
+## Syllabification
+
+```python
+from durak import Syllabifier, count_syllables, syllabify
+
+syllabify("Türkçe")                 # ["Türk", "çe"]
+syllabify("İstanbul", separator="-")  # "İs-tan-bul"
+count_syllables("bilgisayar")       # 4
+Syllabifier().analyze("kitap").structure  # ["CV", "CVC"]
+```
+
+The splitter follows [Turkish spelling rules](https://tdk.gov.tr/icerik/yazim-kurallari/hece-yapisi-ve-satir-sonunda-kelimelerin-bolunmesi/) for consonants between vowels.
+It preserves case and apostrophes. A token without vowels stays in one piece.
+The stress pattern assumes final stress and can miss exceptions.
+
+## Emoji sentiment mapping
+
+The bundled dictionary assigns fixed labels and intensities to 112 emoji
+sequences. These values are heuristics and do not account for sarcasm or context.
+
+```python
+from durak import clean_text, extract_emoji_sentiment, map_emoji_sentiment
+
+clean_text("Harika! 😊🔥", emoji_mode="sentiment")  # "harika! [HAPPY] [HOT]"
+clean_text("Üzgünüm 😢", emoji_mode="sentiment", sentiment_fmt="polarity")
+# "üzgünüm [NEGATIVE]"
+map_emoji_sentiment("Test 🦄", unknown="neutral")  # "Test [NEUTRAL]"
+emojis, records = extract_emoji_sentiment("😊😢")
+text, records = clean_text("Harika! 😊", emoji_mode="sentiment_extract")
+# text == "harika!", records[0]["label"] == "HAPPY"
+```
+
+Replacement preserves unknown emojis by default. Use `sentiment_unknown` in
+`clean_text` or `unknown` in `map_emoji_sentiment` to select `remove` or `neutral`.
+Extraction returns one record per original emoji, including duplicates.
+See the [sentiment examples](examples/emoji_sentiment_analysis.py).
+
+## Lemmatizer result cache
+
+Each lemmatizer caches up to 10,000 results by word and analysis settings.
+Use `cache_size=0` to disable retention or `clear_cache()` to discard entries.
+`get_metrics()` counts nonempty inputs including cache hits. Dictionary hit
+rates are separate from LRU statistics.
+
+```python
+from durak import Lemmatizer
+
+lemma = Lemmatizer(cache_size=256, collect_metrics=True)
+lemma("kitaplar")
+lemma("kitaplar")
+assert lemma.get_cache_info().hits == 1
+assert lemma.get_metrics().total_calls == 2
+```
 
 ## Lemmatization
 

@@ -2,6 +2,12 @@
 
 All notable changes to Durak will be documented here. This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Add Turkish syllable splitting, counting and structure analysis (#50).
+- Cache lemmatization results per instance with configurable limits and separate LRU statistics (#96).
+- Add emoji sentiment tokens and structured records with an embedded dictionary (#107). Preserve CJK text during emoji removal and group joined emoji sequences.
+
 ## [0.4.1] - 2026-12-18
 
 - Count character offsets incrementally in both Rust tokenizers to avoid repeated scans of long inputs.

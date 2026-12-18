@@ -240,7 +240,6 @@ def process_text(
     if not text:
         return []
 
-    cleaned_result: str | tuple[str, list[str]]
     if lowercase:
         cleaned_result = clean_text(text)
     else:

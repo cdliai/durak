@@ -4,7 +4,17 @@ from __future__ import annotations
 
 from importlib import metadata
 
-from .cleaning import clean_text, collapse_whitespace, normalize_case, normalize_unicode
+from .cleaning import (
+    EmojiSentiment,
+    clean_text,
+    collapse_whitespace,
+    extract_emoji_sentiment,
+    extract_emojis,
+    map_emoji_sentiment,
+    normalize_case,
+    normalize_unicode,
+    remove_emojis,
+)
 from .exceptions import (
     ConfigurationError,
     DurakError,
@@ -83,6 +93,11 @@ __all__ = [
     # Functions
     "attach_detached_suffixes",
     "clean_text",
+    "EmojiSentiment",
+    "extract_emoji_sentiment",
+    "extract_emojis",
+    "map_emoji_sentiment",
+    "remove_emojis",
     "count_syllables",
     "syllabify",
     "collapse_whitespace",

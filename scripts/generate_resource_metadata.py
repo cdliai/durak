@@ -8,7 +8,7 @@ generating a metadata.json file that's embedded in the Rust binary.
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -43,7 +43,7 @@ def generate_metadata():
 
     metadata = {
         "version": version,
-        "build_date": datetime.utcnow().isoformat() + "Z",
+        "build_date": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "resources": {},
     }
 
@@ -106,6 +106,16 @@ def generate_metadata():
             "item_count": count_items(lemma_suffixes),
             "last_updated": "2026-01-26",
         }
+
+    emoji = resources_dir / "emoji_sentiment.json"
+    metadata["resources"]["emoji_sentiment"] = {
+        "name": "Emoji sentiment labels",
+        "version": "1.0.0",
+        "source": "Durak community contribution #107",
+        "checksum": compute_checksum(emoji),
+        "item_count": len(json.loads(emoji.read_text(encoding="utf-8"))),
+        "last_updated": "2026-12-18",
+    }
 
     # Write metadata
     output_path = Path("resources/metadata.json")
