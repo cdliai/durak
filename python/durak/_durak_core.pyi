@@ -6,6 +6,10 @@ for Turkish text processing.
 
 from __future__ import annotations
 
+def syllabify(word: str) -> list[str]: ...
+def syllabify_with_separator(word: str, separator: str) -> str: ...
+def syllable_count(word: str) -> int: ...
+
 def fast_normalize(
     text: str,
     lowercase: bool = True,

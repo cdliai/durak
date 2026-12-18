@@ -1,5 +1,6 @@
 mod morphotactics;
 mod root_validator;
+mod syllabification;
 mod vowel_harmony;
 
 use pyo3::prelude::*;
@@ -612,6 +613,10 @@ fn _durak_core(_py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     // Vowel harmony checker
     m.add_function(wrap_pyfunction!(check_vowel_harmony_py, m)?)?;
+
+    m.add_function(wrap_pyfunction!(syllabification::syllabify, m)?)?;
+    m.add_function(wrap_pyfunction!(syllabification::syllabify_with_separator, m)?)?;
+    m.add_function(wrap_pyfunction!(syllabification::syllable_count, m)?)?;
 
     // Embedded resource accessors
     m.add_function(wrap_pyfunction!(get_detached_suffixes, m)?)?;

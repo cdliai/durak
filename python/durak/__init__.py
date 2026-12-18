@@ -43,6 +43,7 @@ from .suffixes import (
     DEFAULT_DETACHED_SUFFIXES,
     attach_detached_suffixes,
 )
+from .syllabification import Syllabifier, SyllableInfo, count_syllables, syllabify
 from .tokenizer import (
     Tokenizer,
     normalize_tokens,
@@ -65,6 +66,8 @@ __all__ = [
     "Pipeline",
     "StopwordManager",
     "StopwordSnapshot",
+    "Syllabifier",
+    "SyllableInfo",
     "Tokenizer",
     # Exceptions
     "ConfigurationError",
@@ -80,6 +83,8 @@ __all__ = [
     # Functions
     "attach_detached_suffixes",
     "clean_text",
+    "count_syllables",
+    "syllabify",
     "collapse_whitespace",
     "get_bibtex_citation",
     "get_build_info",
