@@ -2,6 +2,10 @@
 
 All notable changes to Durak will be documented here. This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+- Count character offsets incrementally in both Rust tokenizers to avoid repeated scans of long inputs.
+
 ## [0.4.0] - 2026-12-15
 
 - Fixed invalid JSON from `durak lemmatize --metrics --format json`.

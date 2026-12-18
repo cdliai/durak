@@ -11,7 +11,6 @@ def test_offset_mapping():
     # Our regex captures words and punctuation, but not spaces (unless they match?)
     # Regex: WORD | PUNCT. Spaces are usually skipped by findall
     # unless explicitly matched.
-    # Logic in Rust: `for caps in re.captures_iter(text)`
 
     tokens = tokenize_with_offsets(text)
 
@@ -145,3 +144,25 @@ def test_normalized_offsets_ner_use_case():
     assert entity_token is not None
     assert entity_token[0] == "istanbul"  # Normalized token
     assert text[entity_token[1] : entity_token[2]] == "İstanbul"  # Original text
+
+
+@pytest.mark.parametrize("text", ["", "  \t", "東京", "\u2003\n"])
+def test_no_offset_matches(text):
+    assert tokenize_with_offsets(text) == []
+    assert tokenize_with_normalized_offsets(text) == []
+
+
+def test_offsets_across_unicode_gaps():
+    text = "東京\u2003İzmir🙂\n\tIĞDIR!"
+    assert tokenize_with_offsets(text) == [
+        ("İzmir", 3, 8),
+        ("🙂", 8, 9),
+        ("IĞDIR", 11, 16),
+        ("!", 16, 17),
+    ]
+    assert tokenize_with_normalized_offsets(text) == [
+        ("izmir", 3, 8),
+        ("🙂", 8, 9),
+        ("ığdır", 11, 16),
+        ("!", 16, 17),
+    ]
