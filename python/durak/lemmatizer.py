@@ -188,16 +188,16 @@ class Lemmatizer:
             if self.strategy == "lookup":
                 return word
 
-        if self.strategy in ("heuristic", "hybrid"):
-            if self.validate_roots:
-                return strip_suffixes_validated(
-                    word,
-                    strict=self.strict_validation,
-                    min_root_length=self.min_root_length,
-                )
-            return strip_suffixes(word)
+        return self._strip_suffixes(word)
 
-        return word
+    def _strip_suffixes(self, word: str) -> str:
+        if self.validate_roots:
+            return strip_suffixes_validated(
+                word,
+                strict=self.strict_validation,
+                min_root_length=self.min_root_length,
+            )
+        return strip_suffixes(word)
 
     def _lemmatize_with_metrics(self, word: str) -> str:
         """Metrics-tracked lemmatization path."""
@@ -224,26 +224,13 @@ class Lemmatizer:
                 metrics.total_time += perf_counter() - start_time
                 return word
 
-        if self.strategy in ("heuristic", "hybrid"):
-            heuristic_start = perf_counter()
-
-            if self.validate_roots:
-                result = strip_suffixes_validated(
-                    word,
-                    strict=self.strict_validation,
-                    min_root_length=self.min_root_length,
-                )
-            else:
-                result = strip_suffixes(word)
-
-            metrics.heuristic_time += perf_counter() - heuristic_start
-            metrics.heuristic_calls += 1
-            metrics.total_calls += 1
-            metrics.total_time += perf_counter() - start_time
-
-            return result
-
-        return word
+        heuristic_start = perf_counter()
+        result = self._strip_suffixes(word)
+        metrics.heuristic_time += perf_counter() - heuristic_start
+        metrics.heuristic_calls += 1
+        metrics.total_calls += 1
+        metrics.total_time += perf_counter() - start_time
+        return result
 
     def get_metrics(self) -> LemmatizerMetrics:
         """Return collected metrics.
