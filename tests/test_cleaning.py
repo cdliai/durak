@@ -485,3 +485,15 @@ def test_sentiment_preserves_original_counts_and_isolates_mutations():
     entries[0]["label"] = "changed"
     assert entries[1]["label"] == "HAPPY"
     assert cleaning.map_emoji_sentiment("😊") == "[HAPPY]"
+
+
+def test_symbol_emoji_and_joined_skin_tones():
+    symbols = ["⬛", "⬜", "⤴️", "⤵️", "㊗️", "㊙️", "🀄"]
+    text = "東京 " + "".join(symbols)
+    assert cleaning.clean_text(text, emoji_mode="extract") == ("東京", symbols)
+    assert cleaning.remove_emojis(text) == "東京"
+    for emoji in ["🤷🏽‍♀️", "🤷🏿‍♂️"]:
+        assert cleaning.map_emoji_sentiment(emoji, unknown="remove") == "[SHRUG]"
+        original, data = cleaning.extract_emoji_sentiment(emoji)
+        assert original == [emoji]
+        assert data[0]["label"] == "SHRUG"

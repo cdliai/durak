@@ -39,7 +39,11 @@ TRAILING_PUNCTUATION = {".", ",", "!", "?", ";", ":"}
 # Keep flags, skin tones and zero-width-joiner sequences together. The old
 # U+24C2..U+1F251 range also matched ordinary CJK text and punctuation.
 _EMOJI_UNIT = (
-    r"[\u24c2\u2600-\u27bf\u2b50\u2b55\U0001f300-\U0001f64f"
+    r"[\u24c2\u25aa\u25ab\u25b6\u25c0\u25fb-\u25fe\u2600-\u27bf"
+    r"\u2934\u2935\u2b05-\u2b07\u2b1b\u2b1c\u2b50\u2b55\u3030\u303d\u3297\u3299"
+    r"\U0001f004\U0001f0cf\U0001f170\U0001f171\U0001f17e\U0001f17f"
+    r"\U0001f18e\U0001f191-\U0001f19a\U0001f201\U0001f202\U0001f21a\U0001f22f"
+    r"\U0001f232-\U0001f23a\U0001f250\U0001f251\U0001f300-\U0001f64f"
     r"\U0001f680-\U0001f6ff\U0001f900-\U0001faff]"
     r"\ufe0f?[\U0001f3fb-\U0001f3ff]?"
 )
@@ -215,10 +219,16 @@ def _load_emoji_sentiment_dict() -> dict[str, EmojiSentiment]:
     return json.loads(_resources.read_text(path))
 
 
+_SKIN_TONES = str.maketrans("", "", "🏻🏼🏽🏾🏿")
+
+
 def _sentiment_for(emoji: str) -> EmojiSentiment | None:
     table = _load_emoji_sentiment_dict()
     # Prefer an explicit entry for the sequence, then try its base emoji.
-    return table.get(emoji) or table.get(emoji.rstrip("🏻🏼🏽🏾🏿\ufe0f"))
+    if emoji in table:
+        return table[emoji]
+    base = emoji.translate(_SKIN_TONES)
+    return table.get(base) or table.get(base.removesuffix("\ufe0f"))
 
 
 def map_emoji_sentiment(
