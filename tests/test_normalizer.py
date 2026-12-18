@@ -38,23 +38,7 @@ def normalizer() -> Normalizer:
     ],
 )
 def test_turkish_i_handling_contract(normalizer, input_text, expected) -> None:
-    """
-    Test Turkish character handling logic contract.
-    We mock the Rust backend to ensure the Python wrapper respects the contract.
-    """
-
-    with patch("durak.normalizer.fast_normalize") as mock_fast:
-        # mock logic to mimic correct Rust behavior
-        mock_fast.side_effect = lambda x, *args: {
-            "İstanbul": "istanbul",
-            "IŞIK": "ışık",
-            "ışık": "ışık",
-            "ANKARA": "ankara",
-            "GELİYOR": "geliyor",
-            "123İ456": "123i456",
-        }.get(x, x.lower())
-
-        assert normalizer(input_text) == expected
+    assert normalizer(input_text) == expected
 
 
 def test_empty_string(normalizer) -> None:
@@ -83,18 +67,19 @@ def test_configuration_flags_stored() -> None:
     assert not normalizer.handle_turkish_i
 
 
-def test_bug_lowercase_flags_ignored_by_backend() -> None:
-    """
-    BUG #39: The Rust backend currently ignores the lowercase flag.
-    Even when lowercase=False, fast_normalize is called with default behavior.
-    TODO: Fix backend to respect configuration flags.
-    """
-
-    normalizer = Normalizer(lowercase=False)
-
-    with patch("durak.normalizer.fast_normalize") as mock_fast:
-        normalizer("TEST")
-        mock_fast.assert_called()
+@pytest.mark.parametrize(
+    "lowercase,turkish_i,expected",
+    [
+        (True, True, "iığ"),
+        (True, False, "iiğ"),
+        (False, True, "İIĞ"),
+        (False, False, "İIĞ"),
+    ],
+)
+def test_normalizer_flags(lowercase, turkish_i, expected):
+    assert (
+        Normalizer(lowercase=lowercase, handle_turkish_i=turkish_i)("İIĞ") == expected
+    )
 
 
 # --- Rust Fallback Test --- #

@@ -22,7 +22,16 @@ class Normalizer:
 
     Args:
         lowercase (bool): If True, lowercases the text (handling Turkish I/ı).
-        handle_turkish_i (bool): If True, handles specific Turkish I/İ rules.
+        handle_turkish_i (bool): Use Turkish I/İ rules during lowercasing.
+            With lowercase=False both forms are preserved regardless of this flag.
+
+    Examples:
+        >>> Normalizer()("IĞDIR")
+        'ığdır'
+        >>> Normalizer(handle_turkish_i=False)("IĞDIR")
+        'iğdir'
+        >>> Normalizer(lowercase=False)("İSTANBUL")
+        'İSTANBUL'
     """
 
     def __init__(self, lowercase: bool = True, handle_turkish_i: bool = True):

@@ -126,3 +126,11 @@ def test_list_stopwords_supports_alias_resources() -> None:
 @pytest.fixture
 def data_dir() -> Path:
     return Path(__file__).parent / "data"
+
+
+@pytest.mark.parametrize("api", [list_stopwords, lambda **kw: is_stopword("ve", **kw)])
+def test_explicit_metadata_for_default_resource(api, tmp_path):
+    from durak.exceptions import StopwordMetadataError
+
+    with pytest.raises(StopwordMetadataError, match="not found"):
+        api(metadata_path=tmp_path / "missing.json")

@@ -268,14 +268,20 @@ def extract_emoji_sentiment(text: str) -> tuple[list[str], list[EmojiSentiment]]
     return emojis, sentiments
 
 
+_LOWERCASE_STEP = partial(normalize_case, mode="lower")
 DEFAULT_CLEANING_STEPS: tuple[Callable[[str], str], ...] = (
     normalize_unicode,
     strip_html,
     remove_urls,
-    partial(normalize_case, mode="lower"),
+    _LOWERCASE_STEP,
     remove_mentions_hashtags,
     partial(remove_repeated_chars, max_repeats=2),
     collapse_whitespace,
+)
+
+
+_PRESERVE_CASE_STEPS = tuple(
+    step for step in DEFAULT_CLEANING_STEPS if step is not _LOWERCASE_STEP
 )
 
 

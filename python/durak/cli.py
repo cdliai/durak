@@ -15,17 +15,12 @@ import click
 
 from durak import (
     Lemmatizer,
-    StopwordManager,
-    attach_detached_suffixes,
+    Normalizer,
+    __version__,
     clean_text,
     load_stopword_resource,
-    tokenize,
 )
-
-try:
-    from durak import __version__
-except ImportError:
-    __version__ = "0.4.1"
+from durak.pipeline import _process_tokens
 
 
 @click.group()
@@ -44,7 +39,7 @@ def cli() -> None:
 @click.option("--output", "-o", type=click.Path(), help="Output file (default: stdout)")
 @click.option("--remove-stopwords", "-s", is_flag=True, help="Remove stopwords")
 @click.option("--attach-suffixes", "-a", is_flag=True, help="Attach detached suffixes")
-@click.option("--lowercase", "-l", is_flag=True, default=True, help="Lowercase text")
+@click.option("--lowercase/--no-lowercase", "-l", default=True, help="Lowercase text")
 @click.option("--keep-emoji", "-e", is_flag=True, help="Keep emojis in output")
 @click.option(
     "--format",
@@ -60,28 +55,20 @@ def process(input_file: str, output: str | None, **kwargs: Any) -> None:
 
     Example:
         durak process --remove-stopwords input.txt
-        echo "İSTANBUL'da" | durak process
+        echo "İSTANBUL'da" | durak process -
     """
     if input_file == "-":
         text = sys.stdin.read()
     else:
         text = Path(input_file).read_text(encoding="utf-8")
 
-    emoji_mode = "keep" if kwargs["keep_emoji"] else "remove"
-    cleaned_result = clean_text(text, emoji_mode=emoji_mode)
-
-    if isinstance(cleaned_result, tuple):
-        cleaned = cleaned_result[0]
-    else:
-        cleaned = cleaned_result
-
-    tokens = tokenize(cleaned)
-
-    if kwargs["attach_suffixes"]:
-        tokens = attach_detached_suffixes(tokens)
-
-    if kwargs["remove_stopwords"]:
-        tokens = [t for t in tokens if not StopwordManager().is_stopword(t)]
+    tokens = _process_tokens(
+        text,
+        lowercase=kwargs["lowercase"],
+        rejoin_suffixes=kwargs["attach_suffixes"],
+        remove_stopwords=kwargs["remove_stopwords"],
+        keep_emoji=kwargs["keep_emoji"],
+    )
 
     output_format = kwargs.get("format", "text")
 
@@ -201,8 +188,22 @@ def lemmatize(
 @cli.command(name="tokenize")
 @click.argument("input_file", type=click.Path(exists=True, allow_dash=True))
 @click.option("--output", "-o", type=click.Path(), help="Output file (default: stdout)")
-@click.option("--stopwords", "-s", is_flag=True, help="Remove stopwords")
-@click.option("--suffixes", "-a", is_flag=True, help="Attach detached suffixes")
+@click.option(
+    "--stopwords",
+    "--remove-stopwords",
+    "-s",
+    "stopwords",
+    is_flag=True,
+    help="Remove stopwords",
+)
+@click.option(
+    "--suffixes",
+    "--rejoin-suffixes",
+    "-a",
+    "suffixes",
+    is_flag=True,
+    help="Attach detached suffixes",
+)
 @click.option(
     "--format",
     "-f",
@@ -219,27 +220,14 @@ def tokenize_cmd(
 
     Example:
         durak tokenize --remove-stopwords --rejoin-suffixes input.txt
-        echo "Merhaba dünya" | durak tokenize --format json
+        echo "Merhaba dünya" | durak tokenize --format json -
     """
     if input_file == "-":
         text = sys.stdin.read()
     else:
         text = Path(input_file).read_text(encoding="utf-8")
 
-    cleaned_result = clean_text(text)
-
-    if isinstance(cleaned_result, tuple):
-        cleaned = cleaned_result[0]
-    else:
-        cleaned = cleaned_result
-
-    tokens = tokenize(cleaned)
-
-    if suffixes:
-        tokens = attach_detached_suffixes(tokens)
-
-    if stopwords:
-        tokens = [t for t in tokens if not StopwordManager().is_stopword(t)]
+    tokens = _process_tokens(text, rejoin_suffixes=suffixes, remove_stopwords=stopwords)
 
     output_format = kwargs.get("format", "text")
 
@@ -279,7 +267,7 @@ def clean(input_file: str, output: str | None, **kwargs: Any) -> None:
 
     Example:
         durak clean input.txt > output.txt
-        echo "İSTANBUL'da" | durak clean
+        echo "İSTANBUL'da" | durak clean -
     """
     if input_file == "-":
         text = sys.stdin.read()
@@ -316,7 +304,7 @@ def clean(input_file: str, output: str | None, **kwargs: Any) -> None:
 @click.argument("input_file", type=click.Path(exists=True, allow_dash=True))
 @click.option("--output", "-o", type=click.Path(), help="Output file (default: stdout)")
 @click.option(
-    "--turkish-i", is_flag=True, default=True, help="Handle Turkish I/ı conversion"
+    "--turkish-i/--no-turkish-i", default=True, help="Handle Turkish I/ı conversion"
 )
 @click.option(
     "--format",
@@ -334,22 +322,14 @@ def normalize(
 
     Example:
         durak normalize input.txt
-        echo "İSTANBUL" | durak normalize --format json
+        echo "İSTANBUL" | durak normalize --format json -
     """
     if input_file == "-":
         text = sys.stdin.read()
     else:
         text = Path(input_file).read_text(encoding="utf-8")
 
-    if turkish_i:
-        from durak.normalizer import Normalizer
-
-        normalizer = Normalizer(lowercase=True, handle_turkish_i=True)
-        result = normalizer(text)
-    else:
-        from durak.cleaning import normalize_case
-
-        result = normalize_case(text, mode="lower")
+    result = Normalizer(handle_turkish_i=turkish_i)(text)
 
     output_format = kwargs.get("format", "text")
 

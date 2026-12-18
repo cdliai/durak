@@ -6,9 +6,16 @@ from collections.abc import Iterable, Sequence
 
 from durak._resources import RESOURCES_DIR
 from durak._resources import read_text as _read_resource_text
+from durak.cleaning import normalize_case
 from durak.exceptions import ResourceError
 
-APOSTROPHE_TOKENS: tuple[str, ...] = ("'", "'")
+APOSTROPHE_TOKENS = tuple(
+    line.strip()
+    for line in _read_resource_text(
+        RESOURCES_DIR / "tr/config/apostrophes.txt"
+    ).splitlines()
+    if line.strip() and not line.lstrip().startswith("#")
+)
 
 
 def _load_detached_suffixes() -> tuple[str, ...]:
@@ -34,7 +41,7 @@ def _has_alpha(token: str | None) -> bool:
 def _matches_suffix(token: str | None, suffixes: set[str]) -> bool:
     if not token:
         return False
-    normalized = token.lower()
+    normalized = normalize_case(token)
     return normalized in suffixes
 
 
@@ -56,7 +63,8 @@ def attach_detached_suffixes(
     if not tokens:
         return []
 
-    suffix_set = {suffix.lower() for suffix in (suffixes or DEFAULT_DETACHED_SUFFIXES)}
+    selected = DEFAULT_DETACHED_SUFFIXES if suffixes is None else suffixes
+    suffix_set = {normalize_case(suffix) for suffix in selected}
     if apostrophes is not None:
         apostrophe_set = tuple(apostrophes)
     else:

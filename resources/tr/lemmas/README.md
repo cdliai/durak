@@ -19,37 +19,20 @@ evler	ev
 geliyorum	gel
 ```
 
-## Coverage
+## Coverage and limits
 
-**Dictionary Size:** 1,362 inflected forms → base lemmas
+The current table maps 1,329 distinct forms to 105 lemmas. It mixes curated
+entries with generated inflection paradigms. It has no measured corpus coverage.
+Forms such as `yazar` have multiple readings. The lookup stores one answer per
+form and cannot select a reading from sentence context.
 
-Current dictionary focuses on high-frequency words across common domains:
-- **Nouns** with case/plural suffixes (nominative, accusative, dative, locative, ablative, genitive)
-- **Verbs** with common tense/aspect/person markers (present continuous, past, future, aorist, infinitive)
-- **High-frequency vocabulary** (top ~50 nouns + ~40 verbs)
-- Covers ~83% of test cases for high-frequency Turkish text
-
-**Expanded coverage (v0.4.0):**
-- ✅ 399 → 1,362 entries (3.4x increase)
-- ✅ Systematic inflection generation for vowel harmony classes
-- ✅ Front/back vowel harmony patterns
-- ⚠️ Some edge cases remain (consonant softening, irregular verbs)
-
-## Sources
-
-- Hand-curated high-frequency Turkish words (top 100 most common)
-- Programmatically generated inflections following Turkish morphophonological rules
-- Vowel harmony mapping (front: e/i/ü, back: a/ı/u)
-- Based on Turkish National Corpus frequency patterns
+Review additions for vowel harmony, buffer consonants, stem changes and
+homographs. Preserve UTF-8 and LF, check duplicate keys and update
+`resources/metadata.json` with `python scripts/generate_resource_metadata.py`.
+Rebuild the extension and run the [evaluation](eval/README.md).
 
 ## License
 
 CC0 1.0 Universal (Public Domain Dedication)
 
 This work is curated for the Durak project and is freely available for research and commercial use.
-
-## Future Extensions
-
-- Expand to 10K+ entries using TRMorph/Zemberek data
-- Add morphological feature annotations
-- Include pronunciation variants

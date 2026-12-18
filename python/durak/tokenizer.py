@@ -13,15 +13,17 @@ from durak.exceptions import RustExtensionError, TokenizationError
 # Â/Î/Û are part of standard Turkish spelling (kâr, hâlâ, dinî) and of
 # Ottoman transliteration, so they belong in the letter class too.
 TURKISH_LETTERS = "A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû"
-APOSTROPHE_TOKEN = rf"[{TURKISH_LETTERS}]+(?:'[{TURKISH_LETTERS}]+)?"
 NUMBER_TOKEN = r"\d+(?:[.,]\d+)*(?:[-–]\d+)?"
 URL_TOKEN = r"https?://[^\s]+|www\.[^\s]+"
 EMOTICON_TOKEN = r"[:;=8][-^']?[)DPOo(\[/\\]"
-WORD_TOKEN = rf"[{TURKISH_LETTERS}]+(?:-[{TURKISH_LETTERS}]+)*"
+WORD_TOKEN = (
+    rf"[{TURKISH_LETTERS}]+(?:-[{TURKISH_LETTERS}]+)*"
+    rf"(?:['’][{TURKISH_LETTERS}]+)?"
+)
 PUNCT_TOKEN = r"[^\w\s]"
 
 REGEX_TOKEN_PATTERN = re.compile(
-    f"({URL_TOKEN}|{EMOTICON_TOKEN}|{APOSTROPHE_TOKEN}|{NUMBER_TOKEN}|{WORD_TOKEN}|{PUNCT_TOKEN})",
+    f"({URL_TOKEN}|{EMOTICON_TOKEN}|{NUMBER_TOKEN}|{WORD_TOKEN}|{PUNCT_TOKEN})",
     flags=re.UNICODE,
 )
 

@@ -226,5 +226,25 @@ class TestSyllabificationPerformance:
         assert results[100] == ["o", "kul"]
 
 
+@pytest.mark.parametrize(
+    "word,parts",
+    [
+        ("Türkçe", "Türk-çe"),
+        ("spor", "spor"),
+        ("saat", "sa-at"),
+        ("kâğıt", "kâ-ğıt"),
+        ("tren", "tren"),
+        ("kırk", "kırk"),
+        ("aile", "a-i-le"),
+        ("program", "prog-ram"),
+        ("trafik", "tra-fik"),
+        ("sağlık", "sağ-lık"),
+    ],
+)
+def test_written_syllable_boundaries(word, parts):
+    assert syllabify(word) == parts.split("-")
+    assert count_syllables(word) == len(parts.split("-"))
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

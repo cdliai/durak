@@ -88,18 +88,28 @@ def generate_metadata():
     if apostrophes.exists():
         metadata["resources"]["apostrophes"] = {
             "name": "Turkish Apostrophe Rules",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "source": "Turkish orthography standards",
             "checksum": compute_checksum(apostrophes),
             "item_count": count_items(apostrophes),
-            "last_updated": "2026-01-26",
+            "last_updated": "2026-12-18",
         }
 
-    # Lemma Suffixes
+    dictionary = resources_dir / "lemmas/turkish_lemma_dict.txt"
+    metadata["resources"]["lemma_dictionary"] = {
+        "name": "Turkish inflected forms and lemmas",
+        "version": "1.1.0",
+        "source": "Durak lemma dictionary (CC0)",
+        "checksum": compute_checksum(dictionary),
+        "item_count": count_items(dictionary),
+        "last_updated": "2026-12-18",
+    }
+
+    # Retain the old key for metadata consumers. Rust uses its own suffix tables.
     lemma_suffixes = resources_dir / "config/lemma_suffixes.txt"
     if lemma_suffixes.exists():
         metadata["resources"]["lemma_suffixes"] = {
-            "name": "Turkish Lemmatization Suffixes",
+            "name": "Turkish suffix examples (legacy reference)",
             "version": "1.0.0",
             "source": "Turkish morphology rules",
             "checksum": compute_checksum(lemma_suffixes),

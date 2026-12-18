@@ -53,6 +53,11 @@ jobs:
       - name: Run tests with coverage
         run: pytest --cov=durak --cov-report=xml --cov-report=term
 
+      - name: Check hybrid lemmatization on regression and unseen forms
+        run: |
+          python scripts/evaluate_lemmatizer.py
+          python scripts/evaluate_lemmatizer.py --test-set resources/tr/lemmas/eval/unseen.tsv --min-accuracy 1.0
+
       - name: Run property-based tests with statistics
         run: pytest tests/test_properties.py --hypothesis-show-statistics -v
 
@@ -86,6 +91,8 @@ jobs:
           /tmp/clean/bin/python - <<'PY'
           import durak
           print(durak.__version__, durak.tokenize("Kitapları okudum."))
+          assert durak.attach_detached_suffixes(["İzmir", "’", "İN"]) == ["İzmir’İN"]
+          assert durak.Lemmatizer(strategy="lookup")("öğrenciyi") == "öğrenci"
           assert durak.syllabify("Türkçe") == ["Türk", "çe"]
           assert durak.map_emoji_sentiment("😊🔥") == "[HAPPY] [HOT]"
           lemma = durak.Lemmatizer(cache_size=2)
