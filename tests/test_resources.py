@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from durak import _resources
 
+CHECKOUT_RESOURCES = Path(__file__).resolve().parents[1] / "resources"
 EMBEDDED = [
     "tr/config/apostrophes.txt",
     "tr/emoji_sentiment.json",
@@ -29,8 +30,7 @@ def _content_lines(text: str) -> list[str]:
 
 @pytest.mark.parametrize("name", EMBEDDED)
 def test_embedded_copy_matches_checkout(name, tmp_path, monkeypatch):
-    checkout_resources = Path(__file__).resolve().parents[1] / "resources"
-    on_disk = (checkout_resources / name).read_text(encoding="utf-8")
+    on_disk = (CHECKOUT_RESOURCES / name).read_text(encoding="utf-8")
 
     # pretend we're installed: the resources folder isn't there
     monkeypatch.setattr(_resources, "RESOURCES_DIR", tmp_path)
@@ -59,7 +59,7 @@ def test_lemma_inventory():
     from durak import get_resource_info
     from durak._durak_core import lookup_lemma
 
-    path = _resources.RESOURCES_DIR / "tr/lemmas/turkish_lemma_dict.txt"
+    path = CHECKOUT_RESOURCES / "tr/lemmas/turkish_lemma_dict.txt"
     rows = path.read_text(encoding="utf-8").splitlines()
     info = get_resource_info()["lemma_dictionary"]
     assert info["checksum"] == sha256(path.read_bytes()).hexdigest()
@@ -85,7 +85,7 @@ def test_lemma_inventory():
 def test_unseen_fixture_is_outside_lookup():
     from durak._durak_core import lookup_lemma
 
-    path = _resources.RESOURCES_DIR / "tr/lemmas/eval/unseen.tsv"
+    path = CHECKOUT_RESOURCES / "tr/lemmas/eval/unseen.tsv"
     words = [
         line.split("\t")[0]
         for line in path.read_text(encoding="utf-8").splitlines()

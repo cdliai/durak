@@ -5,7 +5,7 @@ All notable changes to embedded resources are documented here.
 This file tracks versions of linguistic resources embedded in Durak's binary,
 enabling research reproducibility and impact assessment.
 
-## 2026-12-18 · Unreleased
+## 2026-12-18 · Durak 0.5.0
 
 - Lemma dictionary 1.1.0 contains 1,329 distinct forms across 105 lemmas.
   Replace malformed paradigms including missing buffer consonants, incorrect tense

@@ -53,7 +53,7 @@ lemma = Lemmatizer(strategy="lookup")
 assert lemma("kitaplar") == "kitap"
 ```
 
-`lookup` leaves unlisted forms unchanged. The default `hybrid` strategy also tries suffix rules. Set `validate_roots=True` for extra root and suffix-order checks. On main, the default heuristic also checks front/back vowel harmony. These operations choose a single reading and may miss context-dependent meanings.
+`lookup` leaves unlisted forms unchanged. The default `hybrid` strategy also tries suffix rules. Set `validate_roots=True` for extra root and suffix-order checks. In 0.5.0, the default heuristic also checks front/back vowel harmony. These operations choose a single reading and may miss context-dependent meanings.
 
 Use `attach_detached_suffixes(tokens, allow_without_apostrophe=False)` when a suffix must have an explicit apostrophe. Attach before filtering stopwords so that a separated `da` survives. The [suffix guide](https://github.com/cdliai/durak/blob/main/docs/design/suffixes.md) covers custom lists and defaults.
 
@@ -62,9 +62,9 @@ echo "İSTANBUL'da kitaplar" | durak process --format json -
 durak lemmatize kitaplar evler
 ```
 
-## On main since the 0.4.1 release
+## New in 0.5.0
 
-The following examples require a build from the development branch. See the [changelog](https://github.com/cdliai/durak/blob/main/CHANGELOG.md) for release status.
+Use written syllables, emoji labels and a configurable lemma cache with [durak-nlp 0.5.0](https://pypi.org/project/durak-nlp/0.5.0/). See the [changelog](https://github.com/cdliai/durak/blob/main/CHANGELOG.md) for changes to token boundaries and suffix rules.
 
 ```python
 from durak import Lemmatizer, clean_text, syllabify
